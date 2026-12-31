@@ -171,8 +171,8 @@
     .reveal.in { opacity: 1; translate: 0 0; }
 
     /* Transisi halaman: geser halus */
-    .page-in { animation: pageIn .32s cubic-bezier(.22,1,.36,1); }
-    @keyframes pageIn { from { opacity: 0; transform: translateX(var(--from, 28px)); } to { opacity: 1; transform: none; } }
+    .page-in { animation: pageIn .8s cubic-bezier(.22,1,.36,1); }
+    @keyframes pageIn { from { opacity: 0; transform: translateX(var(--from, 60px)); } to { opacity: 1; transform: none; } }
     body { overflow-x: hidden; }
 
     /* Progress bar */
@@ -231,6 +231,24 @@
     .pt-wide { display: none; }
     @media (min-width: 640px) { #pt th.pt-wide, #pt td.pt-wide { display: table-cell; } }
 
+    /* Garis card berwarna dengan cahaya berjalan */
+    @property --sudut { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+    .mc-card {
+      --garis: #38bdf8; --garis2: #a78bfa; --isi: var(--bg-card);
+      border: 2.5px solid transparent !important;
+      background:
+        radial-gradient(240px circle at var(--mx,-999px) var(--my,-999px), rgba(56,189,248,.13), transparent 70%) padding-box,
+        linear-gradient(var(--isi), var(--isi)) padding-box,
+        conic-gradient(from var(--sudut), var(--garis) 0deg, var(--garis) 40deg, #ffffff 70deg, var(--garis2) 100deg, var(--garis) 180deg, var(--garis) 220deg, #ffffff 250deg, var(--garis2) 280deg, var(--garis) 360deg) border-box !important;
+      animation: jalan 5s linear infinite;
+    }
+    @keyframes jalan { to { --sudut: 360deg; } }
+    .mc-card[class*="border-emerald"] { --garis: #10b981; --garis2: #38bdf8; }
+    .mc-card[class*="border-amber"] { --garis: #f59e0b; --garis2: #f87171; }
+    .mc-card[class*="border-violet"] { --garis: #a78bfa; --garis2: #f472b6; }
+    .mc-card[class*="border-rose"] { --garis: #f87171; --garis2: #f59e0b; }
+    #toast.mc-card { --isi: #0b2420; --garis: #34d399; --garis2: #38bdf8; }
+
     /* Login roket */
     #login-screen { background: radial-gradient(circle at 50% 0%, #10203d, #050912 65%) !important; overflow: hidden auto; }
     .planet { position: absolute; top: 3%; right: 8px; width: 80px; height: 80px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #5eead4, #0e7490 75%); box-shadow: 0 0 40px rgba(45,212,191,.35); }
@@ -251,7 +269,7 @@
     @keyframes smoke { from { opacity: .85; transform: scale(.4); } to { opacity: 0; transform: translate(var(--dx), 50px) scale(2); } }
     .streak { position: absolute; top: -80px; width: 2px; height: 60px; background: linear-gradient(transparent, #bae6fd); animation: streak .6s linear infinite; }
     @keyframes streak { to { transform: translateY(120vh); } }
-    #welcome { position: absolute; left: 20px; right: 20px; top: 24%; max-width: 360px; margin: 0 auto; z-index: 3; animation: pageIn .4s ease; }
+    #welcome { position: absolute; left: 20px; right: 20px; top: 24%; max-width: 360px; margin: 0 auto; z-index: 3; animation: pageIn .4s ease, jalan 5s linear infinite !important; }
   </style>
 </head>
 <body class="antialiased m-0 p-0 min-h-screen">
@@ -1459,11 +1477,12 @@
       const sec = document.getElementById(`tab-${tab}`);
       if (tab !== activeTab && !reduceMotion) {
         const order = ['kasir', 'master', 'transaksi', 'kasbon', 'dashboard', 'akun'];
-        sec.style.setProperty('--from', (order.indexOf(tab) > order.indexOf(activeTab) ? 28 : -28) + 'px');
+        sec.style.setProperty('--from', (order.indexOf(tab) > order.indexOf(activeTab) ? 60 : -60) + 'px');
         sec.classList.remove('page-in'); void sec.offsetWidth; sec.classList.add('page-in');
         sec.addEventListener('animationend', e => { if (e.target === sec) sec.classList.remove('page-in'); });
         window.scrollTo(0, 0);
       }
+      if (tab !== activeTab && !goingBack) tabHistory.push(activeTab);
       activeTab = tab;
       animateTexts(sec);
     }
@@ -2876,13 +2895,14 @@
       errEl.classList.add('hidden');
       document.getElementById('login-screen').classList.add('hidden');
       applyRolePermissions();
-      switchTab('kasir');
+      goingBack = true; switchTab('kasir'); goingBack = false;
       launchRocket();
       showToast(`Berhasil masuk sebagai ${currentRole === 'owner' ? 'Owner' : 'Karyawan (Kasir)'}.`);
     }
 
     function logoutAccount() {
       currentRole = '';
+      tabHistory.length = 0;
       localStorage.removeItem(ROLE_KEY);
       document.getElementById('login-pin').value = '';
       document.getElementById('login-error').classList.add('hidden');
@@ -3042,7 +3062,7 @@
         return;
       }
       const step = now => {
-        const p = Math.min(1, (now - t0) / 600);
+        const p = Math.min(1, (now - t0) / 1500);
         state_.value = Math.round(from + (value - from) * (1 - Math.pow(1 - p, 3)));
         el.textContent = fmt(state_.value);
         if (p < 1) state_.raf = requestAnimationFrame(step);
@@ -3052,9 +3072,11 @@
 
     /* ---------- Scramble (huruf) + Counting (angka) untuk semua teks ---------- */
     const animating = new WeakSet();
-    function animateNode(node, duration = 700) {
+    const PENTING = 'h1, h2, h3, #role-badge, #welcome, [data-scramble]';
+    function animateNode(node, duration = 1800) {
       const text = node.nodeValue;
-      if (animating.has(node) || !/[A-Za-z0-9]/.test(text)) return;
+      const acak = !!node.parentElement.closest(PENTING);
+      if (animating.has(node) || !(acak ? /[A-Za-z0-9]/ : /\d/).test(text)) return;
       animating.add(node);
       const parts = text.match(/\d+(?:\.\d{3})*|\D+/g);
       const letters = 'abcdefghjkmnpqrstuvwxyz';
@@ -3072,7 +3094,7 @@
             if (part.includes('.')) return n.toLocaleString('id-ID');
             return part[0] === '0' ? String(n).padStart(part.length, '0') : String(n);
           }
-          return part.replace(/[A-Za-z]/g, (c, k) => {
+          return !acak ? part : part.replace(/[A-Za-z]/g, (c, k) => {
             if (start + k < p * text.length) return c;
             const r = letters[Math.random() * letters.length | 0];
             return c === c.toUpperCase() ? r.toUpperCase() : r;
@@ -3105,7 +3127,6 @@
           wasHidden = hidden;
         }).observe(el, { attributes: true, attributeFilter: ['class'] });
       });
-      new MutationObserver(() => animateTexts($('toast-msg'))).observe($('toast-msg'), { childList: true });
       animateTexts(document.getElementById('floating-navbar'));
       animateTexts($('login-screen'));
     }
@@ -3179,300 +3200,4 @@
       ddOwner = anchor;
       const r = anchor.getBoundingClientRect(), mw = Math.max(menu.offsetWidth, r.width), mh = menu.offsetHeight;
       menu.style.minWidth = mw + 'px';
-      menu.style.left = Math.max(8, Math.min(r.left, window.innerWidth - mw - 8)) + 'px';
-      menu.style.top = (r.bottom + mh + 8 > window.innerHeight && r.top > mh ? r.top - mh - 6 : r.bottom + 6) + 'px';
-    }
-    document.addEventListener('click', e => { if (ddOwner && !ddOwner.contains(e.target) && !e.target.closest('#dd-menu')) closeMenu(); }, true);
-    window.addEventListener('scroll', e => { if (ddOwner && !(e.target.closest && e.target.closest('#dd-menu'))) closeMenu(); }, true);
-
-    const SELECTS = ['item-kategori', 'item-satuan', 'pos-cat', 'master-cat', 'master-status', 'tx-filter-item', 'tx-filter-type', 'tx-item'];
-    function initSelects() {
-      SELECTS.forEach(id => {
-        const sel = $(id);
-        const btn = document.createElement('button');
-        btn.type = 'button'; btn.id = id + '-dd';
-        btn.className = sel.className + ' dd-btn';
-        sel.classList.add('hidden'); sel.removeAttribute('required');
-        sel.after(btn);
-        btn.onclick = () => openMenu(btn, [...sel.options].map(o => ({
-          label: o.textContent, checked: o.value === sel.value,
-          run: () => { sel.value = o.value; sel.dispatchEvent(new Event('change')); syncSelects(); }
-        })));
-      });
-      syncSelects();
-    }
-    function syncSelects() {
-      SELECTS.forEach(id => {
-        const sel = $(id), btn = $(id + '-dd');
-        if (sel.selectedIndex < 0 && sel.options.length) sel.selectedIndex = 0;
-        if (btn) btn.textContent = sel.selectedOptions[0] ? sel.selectedOptions[0].textContent : '-';
-      });
-    }
-    function openRowMenu(btn, itemId) {
-      const item = state.items.find(i => i.id === itemId);
-      if (!item) return;
-      openMenu(btn, [
-        { label: '+ Stok Masuk', run: () => openTxModal('Masuk', item.nama) },
-        { label: 'Ubah barang', run: () => openItemModal(itemId) },
-        { label: 'Hapus barang', danger: true, run: () => deleteItem(itemId) }
-      ]);
-    }
-
-    /* ---------- Kategori & Satuan ---------- */
-    const LISTS = {
-      kategori: { key: 'stok_barang_kategori_v1', title: 'Kategori', select: 'item-kategori', base: ['Sabun Mandi', 'Sampo'] },
-      satuan:   { key: 'stok_barang_satuan_v1',   title: 'Satuan',   select: 'item-satuan',   base: ['Botol', 'Pcs', 'Renteng', 'Pack', 'Dus', 'Kg', 'Liter'] }
-    };
-    let listType = 'kategori';
-    function loadList(type) {
-      try { const v = JSON.parse(localStorage.getItem(LISTS[type].key)); if (Array.isArray(v)) return v; } catch (_) {}
-      return LISTS[type].base;
-    }
-    // Daftar tersimpan + yang sudah dipakai barang (ikut tersinkron dari Sheets)
-    function listValues(type) {
-      const all = [...loadList(type), ...state.items.map(i => i[type])].filter(Boolean);
-      return [...new Map(all.map(v => [v.toLowerCase(), v])).values()].sort((a, b) => a.localeCompare(b, 'id'));
-    }
-    function fillSelect(type, chosen) {
-      const sel = $(LISTS[type].select), values = listValues(type);
-      sel.innerHTML = values.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
-      const match = values.find(v => v.toLowerCase() === String(chosen || '').toLowerCase());
-      sel.value = match || values[0] || '';
-    }
-    function fillItemSelects(kategori, satuan) { fillSelect('kategori', kategori); fillSelect('satuan', satuan); }
-    function openListModal(type) {
-      listType = type;
-      $('list-title').textContent = 'Daftar ' + LISTS[type].title;
-      $('list-input').value = '';
-      $('list-input').placeholder = LISTS[type].title + ' baru';
-      renderList();
-      $('modal-list').classList.remove('hidden');
-    }
-    function closeListModal() { $('modal-list').classList.add('hidden'); }
-    function renderList() {
-      const used = new Set(state.items.map(i => String(i[listType]).toLowerCase()));
-      $('list-values').innerHTML = '';
-      listValues(listType).forEach(v => {
-        const row = document.createElement('div');
-        row.className = 'mc-inset rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-white';
-        const name = document.createElement('span'); name.textContent = v; row.appendChild(name);
-        const act = document.createElement(used.has(v.toLowerCase()) ? 'span' : 'button');
-        if (act.tagName === 'BUTTON') {
-          act.type = 'button'; act.textContent = 'Hapus'; act.className = 'text-xs font-semibold text-rose-400 cursor-pointer';
-          act.onclick = () => removeListValue(v);
-        } else { act.textContent = 'dipakai'; act.className = 'text-[11px] text-[#94a3b8]'; }
-        row.appendChild(act);
-        $('list-values').appendChild(row);
-      });
-    }
-    function addListValue(e) {
-      e.preventDefault();
-      const v = $('list-input').value.trim();
-      if (!v) return;
-      const ada = listValues(listType).find(x => x.toLowerCase() === v.toLowerCase());
-      if (!ada) localStorage.setItem(LISTS[listType].key, JSON.stringify([...loadList(listType), v]));
-      fillSelect(listType, ada || v); syncSelects(); closeListModal();
-      showToast(ada ? `${ada} sudah ada, langsung dipilih.` : `${LISTS[listType].title} "${v}" ditambahkan.`);
-    }
-    async function removeListValue(v) {
-      if (!(await askConfirm(`Hapus "${v}" dari daftar?`, 'Hapus pilihan?', 'Hapus'))) return;
-      const prev = $(LISTS[listType].select).value;
-      localStorage.setItem(LISTS[listType].key, JSON.stringify(loadList(listType).filter(x => x.toLowerCase() !== v.toLowerCase())));
-      fillSelect(listType, prev); syncSelects(); renderList();
-    }
-
-    /* ---------- Multi hapus (khusus Owner) ---------- */
-    const MULTI = {
-      master:  { tbody: 'master-tbody',  label: 'barang',      render: () => renderMaster() },
-      tx:      { tbody: 'tx-tbody',      label: 'catatan',     render: () => renderTransactions() },
-      expense: { tbody: 'expense-tbody', label: 'pengeluaran', render: () => renderExpenses() },
-      kasbon:  { tbody: 'kasbon-tbody',  label: 'kasbon',      render: () => renderKasbon() }
-    };
-    Object.values(MULTI).forEach(m => { m.on = false; m.picked = new Set(); });
-    // Catatan barang diingat sebagai objeknya, yang lain lewat ID
-    const rowRef = (name, tr) => name === 'tx' ? state.transactions[Number(tr.dataset.key)] : tr.dataset.key;
-    const dataRows = m => [...$(m.tbody).querySelectorAll('tr[data-key]')];
-
-    function initMulti() {
-      Object.entries(MULTI).forEach(([name, m]) => {
-        const wrap = $(m.tbody).closest('.overflow-x-auto');
-        const bar = document.createElement('div');
-        bar.id = 'multi-' + name;
-        bar.className = 'owner-only flex flex-wrap items-center justify-end gap-2 p-2.5 text-xs';
-        bar.innerHTML = `
-          <button type="button" data-act="all" class="mc-btn px-3 py-1.5 rounded-lg font-semibold cursor-pointer">Pilih semua</button>
-          <button type="button" data-act="del" class="mc-btn px-3 py-1.5 rounded-lg font-bold text-rose-400 cursor-pointer"></button>
-          <button type="button" data-act="mode" class="mc-btn px-3 py-1.5 rounded-lg font-semibold cursor-pointer"></button>`;
-        wrap.before(bar);
-        bar.addEventListener('click', e => {
-          const act = e.target.dataset.act;
-          if (act === 'mode') { m.on = !m.on; m.picked.clear(); m.render(); }
-          if (act === 'all') {
-            const refs = dataRows(m).map(tr => rowRef(name, tr));
-            const every = refs.every(r => m.picked.has(r));
-            refs.forEach(r => every ? m.picked.delete(r) : m.picked.add(r));
-            decorate(name);
-          }
-          if (act === 'del') multiDelete(name);
-        });
-        // Gambar ulang tabel -> pasang lagi kotak centang
-        new MutationObserver(() => decorate(name)).observe($(m.tbody), { childList: true });
-        decorate(name);
-      });
-    }
-
-    function decorate(name) {
-      const m = MULTI[name], tbody = $(m.tbody), headRow = tbody.closest('table').querySelector('thead tr');
-      const rows = dataRows(m);
-      // Hanya baris yang terlihat yang boleh terpilih
-      const visible = new Set(rows.map(tr => rowRef(name, tr)));
-      m.picked.forEach(r => { if (!visible.has(r)) m.picked.delete(r); });
-      if (currentRole !== 'owner') { m.on = false; m.picked.clear(); }
-
-      headRow.querySelector('.pick-head')?.remove();
-      if (m.on) headRow.insertAdjacentHTML('afterbegin', '<th class="pick-head py-3 pl-3.5"></th>');
-      rows.forEach(tr => {
-        tr.querySelector('.pick-cell')?.remove();
-        if (!m.on) return;
-        const ref = rowRef(name, tr);
-        const td = document.createElement('td');
-        td.className = 'pick-cell py-3 pl-3.5';
-        const box = document.createElement('input');
-        box.type = 'checkbox'; box.checked = m.picked.has(ref);
-        box.style.cssText = 'width:20px;height:20px;accent-color:#38bdf8';
-        box.setAttribute('aria-label', 'Pilih baris');
-        box.onchange = () => { box.checked ? m.picked.add(ref) : m.picked.delete(ref); paintBar(name); };
-        td.appendChild(box); tr.prepend(td);
-      });
-      const empty = tbody.querySelector('td[colspan]');
-      if (empty) { empty.dataset.span ??= empty.colSpan; empty.colSpan = Number(empty.dataset.span) + (m.on ? 1 : 0); }
-      paintBar(name);
-    }
-
-    function paintBar(name) {
-      const m = MULTI[name], bar = $('multi-' + name), q = a => bar.querySelector(`[data-act="${a}"]`);
-      q('mode').textContent = m.on ? 'Selesai' : '\u2611 Pilih banyak';
-      q('all').classList.toggle('hidden', !m.on);
-      q('del').classList.toggle('hidden', !m.on);
-      q('del').textContent = `Hapus (${m.picked.size})`;
-      q('del').disabled = m.picked.size === 0;
-      q('del').style.opacity = m.picked.size ? 1 : .45;
-    }
-
-    async function multiDelete(name) {
-      if (!requireOwner()) return;
-      const m = MULTI[name], picked = [...m.picked];
-      if (!picked.length) return;
-      if (!(await askConfirm(`${picked.length} ${m.label} akan dihapus. Tidak bisa dibatalkan.`, 'Hapus yang dipilih?', 'Hapus'))) return;
-      const set = new Set(picked);
-      let jobs_ = [];
-      if (name === 'master') {
-        state.items = state.items.filter(i => !set.has(i.id));
-        cart = cart.filter(c => !set.has(c.id));
-        jobs_ = picked.map(id => ({ action: 'delete_item', id }));
-        saveState();
-      } else if (name === 'tx') {
-        jobs_ = state.transactions.filter(t => set.has(t)).map(t => ({ action: 'delete_tx', id: t.id }));
-        state.transactions = state.transactions.filter(t => !set.has(t));
-        saveState();
-      } else if (name === 'expense') {
-        saveExpenses(loadExpenses().filter(x => !set.has(x.id)));
-        jobs_ = picked.map(id => ({ action: 'delete_expense', id }));
-      } else {
-        saveKasbon(loadKasbon().filter(x => !set.has(x.id)));
-        jobs_ = picked.map(id => ({ action: 'delete_kasbon', id }));
-      }
-      m.on = false; m.picked.clear();
-      // Masukkan semua ke antrean sekaligus, baru dikirim
-      if (getGasUrl()) saveQueue([...loadQueue(), ...jobs_.map(payload => ({ qid: Date.now() + '-' + rid() + rid(), payload }))]);
-      renderAll();
-      showToast(`${picked.length} ${m.label} dihapus.`);
-      await flushQueue();
-      if (loadQueue().length) showToast(`Sebagian belum terkirim (${lastSendError || 'offline'}). Dikirim ulang otomatis.`);
-    }
-
-    /* ---------- Tanggal pakai kalender ---------- */
-    function todayIso() {
-      const d = new Date(), p = n => String(n).padStart(2, '0');
-      return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
-    }
-    function isoToIndo(iso) {
-      if (!iso) return '';
-      const [y, m, d] = iso.split('-').map(Number);
-      return formatIndoDate(new Date(y, m - 1, d));
-    }
-    ['tx-date', 'exp-date'].forEach(id => $(id).addEventListener('click', e => {
-      try { if (e.target.showPicker) e.target.showPicker(); } catch (_) {}
-    }));
-
-    /* ---------- Login roket ---------- */
-    function paintFuel() {
-      const n = Math.min(6, $('login-pin').value.length);
-      const fuel = $('fuel');
-      [...fuel.children].forEach((el, i) => el.classList.toggle('on', i < n));
-      fuel.classList.toggle('full', n === 6);
-    }
-    let launchTimers = [];
-    function finishLaunch() {
-      launchTimers.forEach(clearTimeout); launchTimers = [];
-      $('launch').classList.add('hidden');
-      $('launch-fx').innerHTML = '';
-      $('rocket').className = '';
-      $('welcome').classList.add('hidden');
-    }
-    function puff() {
-      const s = document.createElement('div'), size = 20 + Math.random() * 30;
-      s.className = 'smoke';
-      s.style.cssText = `width:${size}px;height:${size}px;left:calc(50% - ${size / 2}px);bottom:${17 + Math.random() * 6}%;--dx:${(Math.random() - .5) * 180}px`;
-      $('launch-fx').appendChild(s);
-      setTimeout(() => s.remove(), 1200);
-    }
-    function launchRocket() {
-      finishLaunch();
-      if (reduceMotion) return;
-      const count = $('count'), rocket = $('rocket');
-      $('launch').classList.remove('hidden');
-      const at = (ms, fn) => launchTimers.push(setTimeout(fn, ms));
-      const show = t => { count.textContent = t; count.classList.remove('pop'); void count.offsetWidth; count.classList.add('pop'); };
-      count.classList.remove('hidden');
-      ['3', '2', '1', 'GO!'].forEach((t, i) => at(i * 650, () => show(t)));
-      for (let t = 0; t < 2900; t += 90) at(t, puff);
-      rocket.className = 'shake';
-      at(1950, () => {
-        rocket.className = 'fly';
-        for (let i = 0; i < 28; i++) {
-          const s = document.createElement('div');
-          s.className = 'streak';
-          s.style.left = Math.random() * 100 + '%';
-          s.style.animationDelay = Math.random() * .6 + 's';
-          $('launch-fx').appendChild(s);
-        }
-      });
-      at(3000, () => {
-        count.classList.add('hidden');
-        const owner = currentRole === 'owner';
-        const omzet = loadSalesLog().filter(l => l.tanggal === formatIndoDate()).reduce((s, l) => s + Number(l.total || 0), 0);
-        const habis = getComputedItems().filter(i => i.status !== 'Aman').length;
-        $('welcome-name').textContent = owner ? 'OWNER' : 'KARYAWAN';
-        $('welcome-stats').innerHTML = [
-          ['Barang', state.items.length],
-          owner ? ['Omzet hari ini', formatRp(omzet)] : ['Siap jualan', 'Ya'],
-          ['Perlu kulakan', habis]
-        ].map(([k, v]) => `<div class="mc-inset rounded-xl p-2"><b class="block font-mono text-sm text-white">${v}</b><span class="text-[10px] text-[#94a3b8]">${k}</span></div>`).join('');
-        $('welcome').classList.remove('hidden');
-      });
-      at(5600, finishLaunch);
-    }
-
-    initSelects();
-    initMulti();
-    initPosTable();
-    initAuth();
-    switchTab('kasir');
-    initReveal();
-    updateConnBadge();
-    initTextAnimation();
-    flushQueue();
-  </script>
-</body>
-</html>
+      menu.style.left = Math.max(8, Math.min(r.left, window.innerW
