@@ -235,7 +235,7 @@
     @property --sudut { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
     .mc-card {
       --garis: #38bdf8; --garis2: #a78bfa; --isi: var(--bg-card);
-      border: 2.5px solid transparent !important;
+      border: 1.5px solid transparent !important;
       background:
         radial-gradient(240px circle at var(--mx,-999px) var(--my,-999px), rgba(56,189,248,.13), transparent 70%) padding-box,
         linear-gradient(var(--isi), var(--isi)) padding-box,
@@ -273,22 +273,19 @@
   </style>
 </head>
 <body class="antialiased m-0 p-0 min-h-screen">
-  <!-- LOGIN SCREEN OVERLAY (Multi-Login Karyawan & Owner) -->
+  <!-- LOGIN SCREEN OVERLAY (Multi-Login Kasir & Owner) -->
   <div id="login-screen" class="fixed inset-0 z-50 bg-[#080c14]/95 backdrop-blur-md flex items-center justify-center p-4">
     <div class="planet"></div><div class="earth"></div>
     <div class="mc-card w-full max-w-sm rounded-2xl p-6 space-y-5 text-center border-sky-500/30">
       <div class="space-y-1">
-        <span class="px-2.5 py-0.5 rounded-full bg-sky-500/15 border border-sky-400/40 text-sky-300 font-mono text-xs font-bold tracking-wider">
-          LOGIN KASIR TOKO
-        </span>
-        <h2 class="text-2xl font-black italic text-white pt-2">SIAP <span class="text-amber-300" data-scramble>MELUNCUR?</span></h2>
-        <p class="text-xs text-[#94a3b8]">Pilih akun, isi bahan bakar (PIN), lalu luncurkan</p>
+        <h2 class="text-2xl font-black italic text-white pt-2">LOGIN <span class="text-amber-300">KASIR TOKO</span></h2>
+        <p class="text-xs text-[#94a3b8]">Pilih akun lalu masukkan PIN</p>
       </div>
 
       <div class="grid grid-cols-2 gap-2.5">
         <button type="button" id="login-role-karyawan" onclick="selectLoginRole('karyawan')"
           class="py-3 px-3 rounded-xl text-xs sm:text-sm font-bold cursor-pointer">
-          Karyawan
+          Kasir
         </button>
         <button type="button" id="login-role-owner" onclick="selectLoginRole('owner')"
           class="py-3 px-3 rounded-xl text-xs sm:text-sm font-bold cursor-pointer">
@@ -305,7 +302,7 @@
         </div>
         <div id="login-error" class="hidden text-xs text-rose-400 text-center font-medium"></div>
         <button type="submit" class="mc-btn-cyan w-full py-3 rounded-xl text-sm font-bold cursor-pointer">
-          &#x1f680; LUNCURKAN
+          &#x1f680; LOGIN
         </button>
       </form>
 
@@ -383,24 +380,100 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <button type="button" onclick="openSettingsModal()"
-          class="owner-only mc-btn px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer">
-          Pengaturan &amp; QRIS
-        </button>
         <button id="btn-sync" type="button" onclick="syncFromGoogleSheets()"
           class="mc-btn px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer">
           Ambil Data Terbaru
         </button>
-        <button type="button" onclick="openTxModal('Masuk')"
-          class="owner-only mc-btn-emerald px-4 py-2 rounded-xl text-xs font-bold cursor-pointer">
-          + Tambah Stok Masuk
-        </button>
         <button type="button" onclick="logoutAccount()"
           class="mc-btn px-3 py-2 rounded-xl text-xs font-semibold text-amber-300 cursor-pointer">
-          Ganti Akun
+          LOGOUT
         </button>
       </div>
     </header>
+
+      <div class="owner-only mc-card rounded-2xl p-4 space-y-3 text-xs border-emerald-500/30">
+        <h2 class="text-sm font-bold text-white">Tambah Stok Masuk</h2>
+        <form onsubmit="submitStockIn(event)" class="space-y-3">
+          <div class="flex flex-col"><select id="stk-item" class="mc-input w-full px-3 py-2.5 rounded-xl"></select></div>
+          <div class="grid grid-cols-2 gap-3">
+            <input id="stk-qty" type="number" min="1" value="1" required aria-label="Jumlah" class="mc-input w-full px-3 py-2.5 rounded-xl font-mono" />
+            <input id="stk-date" type="date" required aria-label="Tanggal" class="mc-input w-full px-3 py-2.5 rounded-xl" />
+          </div>
+          <button type="submit" class="mc-btn-emerald w-full py-2.5 rounded-xl font-bold cursor-pointer">Simpan Stok Masuk</button>
+        </form>
+      </div>
+
+      <div class="owner-only mc-card rounded-2xl p-4 space-y-5">
+        <h2 class="text-sm font-bold text-white">Pengaturan Toko &amp; QRIS</h2>
+        <div class="space-y-2.5 border-b border-[#1d2c42] pb-4 text-xs">
+        <div class="text-sm font-bold text-violet-300">1. Gambar &amp; Kode QRIS Toko</div>
+        <p class="text-[#94a3b8]">Pilih foto QRIS toko Anda (GoPay Merchant, Dana Bisnis, BCA, BRI, dll). Di Chrome/Android, kode QRIS otomatis terbaca supaya <strong>nominal langsung terisi</strong> saat di-scan pembeli.</p>
+        <div class="flex flex-wrap items-center gap-2.5 pt-1">
+          <label class="mc-btn-cyan px-3.5 py-2 rounded-xl font-bold cursor-pointer">
+            Pilih Gambar QRIS
+            <input type="file" accept="image/*" onchange="handleQrisUpload(event)" class="hidden" />
+          </label>
+          <button type="button" onclick="removeQrisImage()" class="mc-btn px-3 py-2 rounded-xl text-rose-400 font-semibold cursor-pointer">
+            Hapus QRIS
+          </button>
+          <span id="qris-status-text" class="text-[#94a3b8] font-medium"></span>
+        </div>
+        <div class="pt-1 space-y-1.5">
+          <label class="block text-[#94a3b8]">Kode Teks QRIS (Opsional &#x2014; terisi otomatis saat upload foto di Chrome/Android):</label>
+          <div class="flex gap-2">
+            <input id="qris-string-input" type="text" placeholder="000201010211..."
+              class="mc-input flex-1 px-3 py-2 rounded-xl font-mono text-xs" />
+            <button type="button" onclick="saveQrisStringManual()" class="mc-btn px-3 py-2 rounded-xl font-semibold text-emerald-300 cursor-pointer shrink-0">
+              Simpan
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="space-y-2.5 border-b border-[#1d2c42] pb-4 text-xs">
+        <div class="text-sm font-bold text-emerald-300">2. Sambungkan ke Google Sheets (Otomatis Simpan)</div>
+        <p class="text-[#94a3b8]">Tempel alamat Web App dari Google Apps Script agar jualan &amp; stok langsung tersimpan ke Google Sheets.</p>
+        <input id="gas-url-input" type="url" placeholder="https://script.google.com/macros/s/.../exec"
+          class="mc-input w-full px-3 py-2.5 rounded-xl font-mono text-xs" />
+        <input id="gas-key-input" type="password" autocomplete="off" placeholder="Kunci rahasia (sama dengan di Apps Script)"
+          class="mc-input w-full px-3 py-2.5 rounded-xl font-mono text-xs" />
+        <div class="flex flex-wrap justify-between gap-2 pt-1">
+          <button type="button" onclick="clearGasUrl()" class="mc-btn px-3 py-2 rounded-xl text-rose-400 font-semibold cursor-pointer">Putuskan</button>
+          <button type="button" onclick="saveGasUrl()" class="mc-btn-emerald px-4 py-2 rounded-xl font-bold cursor-pointer">Simpan &amp; Tes</button>
+        </div>
+      </div>
+
+      <div class="space-y-2.5 border-b border-[#1d2c42] pb-4 text-xs">
+        <div class="text-sm font-bold text-amber-300">3. Ubah PIN Login (Kasir &amp; Owner)</div>
+        <p class="text-[#94a3b8]">Atur PIN rahasia masing-masing agar karyawan tidak bisa mengubah harga atau menghapus data.</p>
+        <div class="grid grid-cols-2 gap-3 pt-1">
+          <div>
+            <label class="block text-[#94a3b8] mb-1">PIN Kasir</label>
+            <input id="pin-karyawan-input" type="text" inputmode="numeric" maxlength="12"
+              class="mc-input w-full px-3 py-2 rounded-xl font-mono text-xs" />
+          </div>
+          <div>
+            <label class="block text-[#94a3b8] mb-1">PIN Owner</label>
+            <input id="pin-owner-input" type="text" inputmode="numeric" maxlength="12"
+              class="mc-input w-full px-3 py-2 rounded-xl font-mono text-xs" />
+          </div>
+        </div>
+        <div class="flex justify-end pt-1">
+          <button type="button" onclick="savePins()" class="mc-btn-cyan px-4 py-2 rounded-xl font-bold cursor-pointer">
+            Simpan PIN Baru
+          </button>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+        <button type="button" onclick="exportCSV()" class="mc-btn px-3.5 py-2 rounded-xl font-semibold cursor-pointer">
+          Download Data (Excel/CSV)
+        </button>
+        <button type="button" onclick="resetData()" class="mc-btn px-3.5 py-2 rounded-xl text-rose-400 font-semibold cursor-pointer">
+          Kembalikan Data Awal
+        </button>
+      </div>
+      </div>
     </section>
 
     <!-- TAB 1: KASIR (JUALAN) -->
@@ -841,85 +914,6 @@
         <button type="button" onclick="confirmQrisPayment()"
           class="mc-btn-emerald flex-[2] py-2.5 rounded-xl text-sm font-bold cursor-pointer">
           Pembayaran Masuk &mdash; Selesai
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL: PENGATURAN & UPLOAD QRIS -->
-  <div id="modal-settings" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
-    <div class="mc-card w-full max-w-lg rounded-2xl p-5 space-y-5 max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold text-white">Pengaturan Toko &amp; QRIS</h3>
-        <button type="button" onclick="closeSettingsModal()" class="text-[#94a3b8] hover:text-white text-xl leading-none cursor-pointer">&times;</button>
-      </div>
-
-      <div class="space-y-2.5 border-b border-[#1d2c42] pb-4 text-xs">
-        <div class="text-sm font-bold text-violet-300">1. Gambar &amp; Kode QRIS Toko</div>
-        <p class="text-[#94a3b8]">Pilih foto QRIS toko Anda (GoPay Merchant, Dana Bisnis, BCA, BRI, dll). Di Chrome/Android, kode QRIS otomatis terbaca supaya <strong>nominal langsung terisi</strong> saat di-scan pembeli.</p>
-        <div class="flex flex-wrap items-center gap-2.5 pt-1">
-          <label class="mc-btn-cyan px-3.5 py-2 rounded-xl font-bold cursor-pointer">
-            Pilih Gambar QRIS
-            <input type="file" accept="image/*" onchange="handleQrisUpload(event)" class="hidden" />
-          </label>
-          <button type="button" onclick="removeQrisImage()" class="mc-btn px-3 py-2 rounded-xl text-rose-400 font-semibold cursor-pointer">
-            Hapus QRIS
-          </button>
-          <span id="qris-status-text" class="text-[#94a3b8] font-medium"></span>
-        </div>
-        <div class="pt-1 space-y-1.5">
-          <label class="block text-[#94a3b8]">Kode Teks QRIS (Opsional &#x2014; terisi otomatis saat upload foto di Chrome/Android):</label>
-          <div class="flex gap-2">
-            <input id="qris-string-input" type="text" placeholder="000201010211..."
-              class="mc-input flex-1 px-3 py-2 rounded-xl font-mono text-xs" />
-            <button type="button" onclick="saveQrisStringManual()" class="mc-btn px-3 py-2 rounded-xl font-semibold text-emerald-300 cursor-pointer shrink-0">
-              Simpan
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <div class="space-y-2.5 border-b border-[#1d2c42] pb-4 text-xs">
-        <div class="text-sm font-bold text-emerald-300">2. Sambungkan ke Google Sheets (Otomatis Simpan)</div>
-        <p class="text-[#94a3b8]">Tempel alamat Web App dari Google Apps Script agar jualan &amp; stok langsung tersimpan ke Google Sheets.</p>
-        <input id="gas-url-input" type="url" placeholder="https://script.google.com/macros/s/.../exec"
-          class="mc-input w-full px-3 py-2.5 rounded-xl font-mono text-xs" />
-        <input id="gas-key-input" type="password" autocomplete="off" placeholder="Kunci rahasia (sama dengan di Apps Script)"
-          class="mc-input w-full px-3 py-2.5 rounded-xl font-mono text-xs" />
-        <div class="flex flex-wrap justify-between gap-2 pt-1">
-          <button type="button" onclick="clearGasUrl()" class="mc-btn px-3 py-2 rounded-xl text-rose-400 font-semibold cursor-pointer">Putuskan</button>
-          <button type="button" onclick="saveGasUrl()" class="mc-btn-emerald px-4 py-2 rounded-xl font-bold cursor-pointer">Simpan &amp; Tes</button>
-        </div>
-      </div>
-
-      <div class="space-y-2.5 border-b border-[#1d2c42] pb-4 text-xs">
-        <div class="text-sm font-bold text-amber-300">3. Ubah PIN Login (Karyawan &amp; Owner)</div>
-        <p class="text-[#94a3b8]">Atur PIN rahasia masing-masing agar karyawan tidak bisa mengubah harga atau menghapus data.</p>
-        <div class="grid grid-cols-2 gap-3 pt-1">
-          <div>
-            <label class="block text-[#94a3b8] mb-1">PIN Karyawan</label>
-            <input id="pin-karyawan-input" type="text" inputmode="numeric" maxlength="12"
-              class="mc-input w-full px-3 py-2 rounded-xl font-mono text-xs" />
-          </div>
-          <div>
-            <label class="block text-[#94a3b8] mb-1">PIN Owner</label>
-            <input id="pin-owner-input" type="text" inputmode="numeric" maxlength="12"
-              class="mc-input w-full px-3 py-2 rounded-xl font-mono text-xs" />
-          </div>
-        </div>
-        <div class="flex justify-end pt-1">
-          <button type="button" onclick="savePins()" class="mc-btn-cyan px-4 py-2 rounded-xl font-bold cursor-pointer">
-            Simpan PIN Baru
-          </button>
-        </div>
-      </div>
-
-      <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-        <button type="button" onclick="exportCSV()" class="mc-btn px-3.5 py-2 rounded-xl font-semibold cursor-pointer">
-          Download Data (Excel/CSV)
-        </button>
-        <button type="button" onclick="resetData()" class="mc-btn px-3.5 py-2 rounded-xl text-rose-400 font-semibold cursor-pointer">
-          Kembalikan Data Awal
         </button>
       </div>
     </div>
@@ -1484,6 +1478,7 @@
       }
       if (tab !== activeTab && !goingBack) tabHistory.push(activeTab);
       activeTab = tab;
+      if (tab === 'akun') { fillSettings(); syncSelects(); }
       animateTexts(sec);
     }
 
@@ -1512,6 +1507,9 @@
       const prevTxItem = txItemFilter.value;
       txItemFilter.innerHTML = '<option value="">Semua Barang</option>' + state.items.map(i => `<option value="${escapeHtml(i.nama)}">${escapeHtml(i.nama)}</option>`).join('');
       txItemFilter.value = prevTxItem;
+      const stk = document.getElementById('stk-item'), prevStk = stk.value;
+      stk.innerHTML = state.items.map(i => `<option value="${escapeHtml(i.id)}">${escapeHtml(i.nama)}</option>`).join('');
+      if (state.items.some(i => i.id === prevStk)) stk.value = prevStk;
     }
 
     function setPaymentMethod(method) {
@@ -1693,7 +1691,7 @@
           <tr class="pt-row ${out ? 'out' : ''}" data-id="${escapeHtml(i.id)}">
             <td class="pt-check"><input type="checkbox" tabindex="-1" style="width:20px;height:20px;accent-color:#38bdf8" ${pt.picked.has(i.id) ? 'checked' : ''} ${out ? 'disabled' : ''} aria-label="Pilih ${escapeHtml(i.nama)}"></td>
             <td>
-              <div class="flex items-center gap-2">
+              <div class="pt-masuk inline-flex items-center gap-2" role="button" aria-label="Masukkan ${escapeHtml(i.nama)} ke keranjang">
                 <span class="pt-ava" style="background:hsl(${hue(i.nama)} 70% 66%)">${escapeHtml(i.nama.slice(0, 2).toUpperCase())}</span>
                 <div><div class="font-bold text-white">${escapeHtml(i.nama)}</div><div class="pt-sub text-[11px] text-[#94a3b8]"></div></div>
               </div>
@@ -1715,7 +1713,7 @@
       document.getElementById('pt-count').textContent = `${items.length} barang`;
       document.getElementById('pt-foot').textContent = shown.length < items.length
         ? `Menampilkan ${shown.length} dari ${items.length}, geser untuk lanjut`
-        : pt.picking ? 'Ketuk baris untuk memilih' : 'Ketuk baris untuk masuk keranjang, \u25bc untuk detail';
+        : pt.picking ? 'Ketuk baris untuk memilih' : 'Ketuk logo/nama untuk masuk keranjang, bagian lain untuk detail';
       renderCart();
     }
 
@@ -1792,14 +1790,16 @@
         }
         if (!row) return;
         const id = row.dataset.id;
-        if (e.target.closest('.pt-toggle')) { pt.open.has(id) ? pt.open.delete(id) : pt.open.add(id); renderPOS(); return; }
-        if (pt.picking) {
+        if (pt.picking && !e.target.closest('.pt-toggle')) {
           const check = row.querySelector('input');
           if (check.disabled) return;
           pt.picked.has(id) ? pt.picked.delete(id) : pt.picked.add(id);
           check.checked = pt.picked.has(id); paintPosRows(); return;
         }
-        addToCart(id);
+        if (e.target.closest('.pt-masuk')) { addToCart(id); return; }
+        // bagian lain: buka / tutup detail
+        pt.open.has(id) ? pt.open.delete(id) : pt.open.add(id);
+        renderPOS();
       });
       // Muat bertahap saat digeser ke bawah
       box.addEventListener('scroll', () => {
@@ -2565,25 +2565,45 @@
 
     function openSettingsModal() {
       if (!requireOwner()) return;
+      switchTab('akun');
+    }
+    function fillSettings() {
+      if (currentRole !== 'owner') return;
       const pins = getPins();
       document.getElementById('gas-url-input').value = getGasUrl();
       document.getElementById('gas-key-input').value = getApiKey();
       document.getElementById('qris-string-input').value = getQrisString();
       document.getElementById('pin-karyawan-input').value = pins.karyawan;
       document.getElementById('pin-owner-input').value = pins.owner;
+      document.getElementById('stk-date').value = todayIso();
       updateQrisSettingsStatus();
-      document.getElementById('modal-settings').classList.remove('hidden');
+    }
+    async function submitStockIn(e) {
+      e.preventDefault();
+      if (!requireOwner()) return;
+      const item = state.items.find(i => i.id === document.getElementById('stk-item').value);
+      const jumlah = parseInt(document.getElementById('stk-qty').value, 10);
+      const tanggal = isoToIndo(document.getElementById('stk-date').value);
+      if (!item || !(jumlah > 0) || !tanggal) { showToast('Lengkapi barang, jumlah, dan tanggal.'); return; }
+      if (!(await askConfirm(`Stok masuk: ${item.nama} x${jumlah}\n${tanggal}`))) return;
+      const tx = { id: genTxId('Masuk'), tanggal, nama: item.nama, jenis: 'Masuk', jumlah, idBarang: item.id };
+      state.transactions.push(tx);
+      const now = state.items.find(i => i.id === item.id);
+      if (now) now.tglUpdate = tanggal;
+      saveState(); renderAll();
+      document.getElementById('stk-qty').value = 1;
+      showToast(`${item.nama} +${jumlah} tersimpan.`);
+      pushToGas({ action: 'add_tx', transactions: [tx] });
     }
     async function savePins() {
       const k = document.getElementById('pin-karyawan-input').value.trim();
       const o = document.getElementById('pin-owner-input').value.trim();
       if (k.length < 4 || o.length < 4) { showToast('PIN minimal 4 angka.'); return; }
-      if (k === o) { showToast('PIN Karyawan dan Owner sebaiknya berbeda.'); return; }
+      if (k === o) { showToast('PIN Kasir dan Owner sebaiknya berbeda.'); return; }
       if (!(await askConfirm('PIN login akan diganti.'))) return;
       localStorage.setItem(PINS_KEY, JSON.stringify({ karyawan: k, owner: o }));
-      showToast('PIN Karyawan dan Owner berhasil diperbarui!');
+      showToast('PIN Kasir dan Owner berhasil diperbarui!');
     }
-    function closeSettingsModal() { document.getElementById('modal-settings').classList.add('hidden'); }
     async function saveGasUrl() {
       const url = document.getElementById('gas-url-input').value.trim();
       if (!url || !url.startsWith('https://script.google.com/')) { showToast('Alamat harus diawali https://script.google.com/'); return; }
@@ -2591,12 +2611,12 @@
       if (key.length < 8) { showToast('Isi kunci rahasia (minimal 8 karakter).'); return; }
       if (!(await askConfirm('Sambungkan ke Google Sheets ini? Data di perangkat akan disamakan dengan Sheets.'))) return;
       localStorage.setItem(GAS_URL_KEY, url); localStorage.setItem(APIKEY_KEY, key);
-      updateConnBadge(); closeSettingsModal(); await syncFromGoogleSheets();
+      updateConnBadge(); await syncFromGoogleSheets();
     }
     async function clearGasUrl() {
       const antre = loadQueue().length;
       if (!(await askConfirm(antre ? `${antre} data belum terkirim. Data itu tetap disimpan dan dikirim saat tersambung lagi.` : 'Koneksi Google Sheets akan diputus.', 'Putuskan koneksi?', 'Putuskan'))) return;
-      localStorage.removeItem(GAS_URL_KEY); updateConnBadge(); closeSettingsModal(); showToast('Koneksi Google Sheets diputus.');
+      localStorage.removeItem(GAS_URL_KEY); updateConnBadge(); showToast('Koneksi Google Sheets diputus.');
     }
 
     function openTxModal(jenis = 'Masuk', itemName = '') {
@@ -2795,7 +2815,7 @@
       URL.revokeObjectURL(url); showToast('File Excel/CSV berhasil diunduh.');
     }
 
-    async function resetData() { if (!(await askConfirm('Data barang di perangkat ini kembali ke data contoh.', 'Kembalikan data awal?', 'Kembalikan'))) return; state = { items: structuredClone(DEFAULT_ITEMS), transactions: structuredClone(DEFAULT_TRANSACTIONS) }; saveState(); renderAll(); closeSettingsModal(); showToast('Data dikembalikan ke awal.'); }
+    async function resetData() { if (!(await askConfirm('Data barang di perangkat ini kembali ke data contoh.', 'Kembalikan data awal?', 'Kembalikan'))) return; state = { items: structuredClone(DEFAULT_ITEMS), transactions: structuredClone(DEFAULT_TRANSACTIONS) }; saveState(); renderAll(); showToast('Data dikembalikan ke awal.'); }
     let toastTimer = null;
     function showToast(msg) {
       document.getElementById('toast-msg').textContent = msg;
@@ -2841,7 +2861,7 @@
     window.addEventListener('scroll', updateFloatingPillOnScroll, { passive: true });
     updateFloatingPillOnScroll();
 
-    // Multi-Login: Karyawan vs Owner
+    // Multi-Login: Kasir vs Owner
     const ROLE_KEY = 'stok_barang_role_v1';
     const PINS_KEY = 'stok_barang_pins_v1';
     var currentRole = localStorage.getItem(ROLE_KEY) || '';
@@ -2897,10 +2917,12 @@
       applyRolePermissions();
       goingBack = true; switchTab('kasir'); goingBack = false;
       launchRocket();
-      showToast(`Berhasil masuk sebagai ${currentRole === 'owner' ? 'Owner' : 'Karyawan (Kasir)'}.`);
+      showToast(`Berhasil masuk sebagai ${currentRole === 'owner' ? 'Owner' : 'Kasir'}.`);
     }
 
-    function logoutAccount() {
+    async function logoutAccount() {
+      if (!(await askConfirm('Anda akan keluar dari akun ini.', 'Logout?', 'Ya, logout'))) return;
+      ['pin-karyawan-input', 'pin-owner-input', 'gas-key-input'].forEach(id => { document.getElementById(id).value = ''; });
       currentRole = '';
       tabHistory.length = 0;
       localStorage.removeItem(ROLE_KEY);
@@ -2915,7 +2937,7 @@
       const isOwner = currentRole === 'owner';
       const badge = document.getElementById('role-badge');
       if (badge) {
-        badge.textContent = isOwner ? 'OWNER' : 'KARYAWAN';
+        badge.textContent = isOwner ? 'OWNER' : 'KASIR';
         badge.className = isOwner
           ? 'px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 font-mono text-xs font-bold tracking-wider'
           : 'px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-300 font-mono text-xs font-bold tracking-wider';
@@ -3206,7 +3228,7 @@
     document.addEventListener('click', e => { if (ddOwner && !ddOwner.contains(e.target) && !e.target.closest('#dd-menu')) closeMenu(); }, true);
     window.addEventListener('scroll', e => { if (ddOwner && !(e.target.closest && e.target.closest('#dd-menu'))) closeMenu(); }, true);
 
-    const SELECTS = ['item-kategori', 'item-satuan', 'pos-cat', 'master-cat', 'master-status', 'tx-filter-item', 'tx-filter-type', 'tx-item'];
+    const SELECTS = ['stk-item', 'item-kategori', 'item-satuan', 'pos-cat', 'master-cat', 'master-status', 'tx-filter-item', 'tx-filter-type', 'tx-item'];
     function initSelects() {
       SELECTS.forEach(id => {
         const sel = $(id);
@@ -3311,7 +3333,7 @@
       const layers = [
         ['modal-confirm', () => answerConfirm(false)], ['modal-list', closeListModal], ['modal-scanner', closeScannerModal],
         ['launch', finishLaunch], ['modal-qris', closeQrisModal], ['modal-receipt', closeReceiptModal],
-        ['modal-settings', closeSettingsModal], ['modal-tx', closeTxModal], ['modal-item', closeItemModal],
+        ['modal-tx', closeTxModal], ['modal-item', closeItemModal],
         ['modal-service', closeServiceModal], ['modal-expense', closeExpenseModal]
       ];
       const top = layers.find(([id]) => isOpen(id));
@@ -3321,24 +3343,21 @@
       if (multi) { multi.on = false; multi.picked.clear(); multi.render(); return true; }
       return false;
     }
-    // Satu entri penjaga di riwayat browser supaya Back tidak keluar aplikasi
+    // Chrome melewati entri riwayat yang dibuat TANPA sentuhan,
+    // jadi cadangan entri hanya diisi ulang saat layar diketuk
+    const JAGA = 15;
     function armBack() {
-      if (!history.state || !history.state.jaga) history.pushState({ jaga: true }, '');
+      let n = (history.state && history.state.jaga) || 0;
+      while (n < JAGA) history.pushState({ jaga: ++n }, '');
     }
     function initBack() {
-      history.replaceState({ dasar: true }, '');
-      armBack();
-      // Chrome hanya menghargai riwayat yang dibuat setelah layar disentuh
-      ['pointerup', 'keydown'].forEach(n => document.addEventListener(n, armBack, true));
-      window.addEventListener('popstate', e => {
-        if (e.state && e.state.jaga) return;
-        if (!closeTopLayer() && currentRole) {
-          let prev = tabHistory.pop();
-          while (prev === 'dashboard' && currentRole !== 'owner') prev = tabHistory.pop();
-          if (prev) { goingBack = true; switchTab(prev); goingBack = false; }
-          else showToast('Sudah di halaman awal.');
-        }
-        armBack();
+      ['click', 'keydown'].forEach(t => document.addEventListener(t, armBack, true));
+      window.addEventListener('popstate', () => {
+        if (closeTopLayer() || !currentRole) return;
+        let prev = tabHistory.pop();
+        while (prev === 'dashboard' && currentRole !== 'owner') prev = tabHistory.pop();
+        if (prev) { goingBack = true; switchTab(prev); goingBack = false; }
+        else showToast('Sudah di halaman awal.');
       });
     }
 
@@ -3462,7 +3481,7 @@
       const [y, m, d] = iso.split('-').map(Number);
       return formatIndoDate(new Date(y, m - 1, d));
     }
-    ['tx-date', 'exp-date'].forEach(id => $(id).addEventListener('click', e => {
+    ['tx-date', 'exp-date', 'stk-date'].forEach(id => $(id).addEventListener('click', e => {
       try { if (e.target.showPicker) e.target.showPicker(); } catch (_) {}
     }));
 
@@ -3514,7 +3533,7 @@
         const owner = currentRole === 'owner';
         const omzet = loadSalesLog().filter(l => l.tanggal === formatIndoDate()).reduce((s, l) => s + Number(l.total || 0), 0);
         const habis = getComputedItems().filter(i => i.status !== 'Aman').length;
-        $('welcome-name').textContent = owner ? 'OWNER' : 'KARYAWAN';
+        $('welcome-name').textContent = owner ? 'OWNER' : 'KASIR';
         $('welcome-stats').innerHTML = [
           ['Barang', state.items.length],
           owner ? ['Omzet hari ini', formatRp(omzet)] : ['Siap jualan', 'Ya'],
