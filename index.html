@@ -192,7 +192,7 @@
 
     /* Dropdown */
     .dd-btn { display: inline-flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; text-align: left; }
-    .dd-btn::after { content: '▾'; color: #38bdf8; }
+    .dd-btn::after { content: 'â–¾'; color: #38bdf8; }
     #dd-menu { position: fixed; z-index: 70; min-width: 160px; max-height: 260px; overflow-y: auto; padding: 6px; border-radius: 14px; background: #0e1523; border: 1.5px solid #284b6e; box-shadow: 0 16px 36px rgba(0,0,0,.65); animation: ddIn .16s ease; }
     @keyframes ddIn { from { opacity: 0; transform: translateY(-6px) scale(.97); } to { opacity: 1; transform: none; } }
     #dd-menu button { display: block; width: 100%; text-align: left; padding: 9px 12px; border-radius: 9px; font-size: 13px; color: #f8fafc; cursor: pointer; }
@@ -200,6 +200,35 @@
     #dd-menu button.danger { color: #f87171; }
 
     input[type="date"] { color-scheme: dark; min-height: 42px; }
+
+    /* Tabel barang di Kasir */
+    #pt-scroll { max-height: 60vh; overflow: auto; overscroll-behavior: contain; }
+    #pt { width: 100%; border-collapse: collapse; font-size: 13px; }
+    #pt th { position: sticky; top: 0; z-index: 2; background: #0a101b; color: #94a3b8; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; text-align: left; padding: 0 8px; height: 38px; }
+    #pt th button { background: transparent; border-width: 0; height: 38px; text-transform: inherit; letter-spacing: inherit; font-weight: 700; cursor: pointer; }
+    #pt th[aria-sort] button { color: #38bdf8; }
+    #pt td { padding: 8px; height: 56px; vertical-align: middle; }
+    #pt tr.pt-row { cursor: pointer; transition: background .15s; }
+    #pt tr.pt-row:nth-of-type(odd) { background: rgba(255,255,255,.015); }
+    #pt tr.pt-row:hover, #pt tr.pt-row:active { background: #142238; }
+    #pt tr.in-cart { box-shadow: inset 3px 0 0 #10b981; background: rgba(16,185,129,.09) !important; }
+    #pt tr.out { opacity: .5; }
+    .pt-num { text-align: right !important; white-space: nowrap; }
+    .pt-ava { flex: none; width: 32px; height: 32px; border-radius: 99px; display: grid; place-items: center; font-size: 11px; font-weight: 800; color: #06101c; }
+    .pt-badge { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; padding: 2px 8px; border-radius: 99px; font: 700 11px monospace; }
+    .pt-badge.Aman { background: rgba(16,185,129,.16); color: #6ee7b7; }
+    .pt-badge.Menipis { background: rgba(245,158,11,.16); color: #fcd34d; }
+    .pt-badge.Habis { background: rgba(248,113,113,.16); color: #fca5a5; }
+    .pt-toggle { background: transparent; border-width: 0; width: 44px; height: 44px; color: #38bdf8; cursor: pointer; }
+    .pt-exp { width: 44px; padding-left: 0 !important; padding-right: 4px !important; }
+    .pt-check { display: none; width: 32px; }
+    #pt.picking .pt-check { display: table-cell; }
+    .pt-tap { min-height: 40px; }
+    .pt-chip { background: transparent; flex: none; min-height: 36px; padding: 0 14px; border-radius: 99px; border: 1.5px solid #243652; font-size: 12px; font-weight: 700; color: #94a3b8; cursor: pointer; }
+    .pt-chip[aria-pressed="true"] { background: #0ea5e9; border-color: #38bdf8; color: #fff; }
+    #pt tr.pt-detail td { height: auto; background: #0a101b; padding: 10px 12px; }
+    .pt-wide { display: none; }
+    @media (min-width: 640px) { #pt th.pt-wide, #pt td.pt-wide { display: table-cell; } }
 
     /* Login roket */
     #login-screen { background: radial-gradient(circle at 50% 0%, #10203d, #050912 65%) !important; overflow: hidden auto; }
@@ -251,13 +280,13 @@
       <form onsubmit="submitLogin(event)" class="space-y-3 text-left">
         <div>
           <label class="block text-xs text-[#94a3b8] mb-1">Masukkan PIN (6 angka):</label>
-          <input id="login-pin" type="password" inputmode="numeric" maxlength="12" required placeholder="••••••"
+          <input id="login-pin" type="password" inputmode="numeric" maxlength="12" required placeholder="â€¢â€¢â€¢â€¢â€¢â€¢"
             oninput="paintFuel()" class="mc-input w-full px-4 py-3 rounded-xl text-center font-mono text-lg tracking-widest" />
           <div id="fuel" class="fuel mt-2"><i></i><i></i><i></i><i></i><i></i><i></i></div>
         </div>
         <div id="login-error" class="hidden text-xs text-rose-400 text-center font-medium"></div>
         <button type="submit" class="mc-btn-cyan w-full py-3 rounded-xl text-sm font-bold cursor-pointer">
-          🚀 LUNCURKAN
+          ðŸš€ LUNCURKAN
         </button>
       </form>
 
@@ -330,7 +359,7 @@
           </button>
         </div>
         <p class="text-xs text-[#94a3b8] mt-1">
-          Tekan barang atau scan barcode &bull; Nota keluar otomatis &bull; Tunai, QRIS &amp; Kasbon
+          Tekan baris barang atau scan barcode &bull; Nota keluar otomatis &bull; Tunai, QRIS &amp; Kasbon
         </p>
       </div>
 
@@ -377,7 +406,31 @@
             <option value="">Semua Jenis</option>
           </select>
         </div>
-        <div id="pos-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3.5"></div>
+        <div id="pos-grid" class="mc-card rounded-2xl overflow-hidden">
+          <div class="flex flex-wrap items-center gap-1.5 p-2.5">
+            <h2 class="text-sm font-bold text-white mr-1">Daftar Barang</h2>
+            <span id="pt-count" class="px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 text-[11px] font-mono font-bold"></span>
+            <div class="flex-1"></div>
+            <button type="button" id="pt-add" onclick="addPickedToCart()" class="hidden mc-btn-emerald px-3 rounded-lg text-xs font-bold cursor-pointer pt-tap"></button>
+            <button type="button" id="pt-mode" onclick="togglePosPick()" class="mc-btn px-3 rounded-lg text-xs font-semibold cursor-pointer pt-tap">â˜‘ Pilih banyak</button>
+          </div>
+          <div id="pt-chips" class="flex gap-1.5 px-2.5 pb-2.5 overflow-x-auto no-scrollbar"></div>
+          <div id="pt-scroll">
+            <table id="pt">
+              <thead><tr>
+                <th class="pt-check"></th>
+                <th><button type="button" data-sort="nama">Barang</button></th>
+                <th class="pt-wide">Jenis</th>
+                <th class="pt-wide">Satuan</th>
+                <th><button type="button" data-sort="stok">Stok</button></th>
+                <th class="pt-num"><button type="button" data-sort="jual">Harga</button></th>
+                <th class="pt-exp"></th>
+              </tr></thead>
+              <tbody id="pt-body"></tbody>
+            </table>
+          </div>
+          <div id="pt-foot" class="px-3 py-2 text-[11px] text-[#94a3b8]"></div>
+        </div>
       </div>
 
       <!-- Panel Kasir -->
@@ -796,7 +849,7 @@
           <span id="qris-status-text" class="text-[#94a3b8] font-medium"></span>
         </div>
         <div class="pt-1 space-y-1.5">
-          <label class="block text-[#94a3b8]">Kode Teks QRIS (Opsional — terisi otomatis saat upload foto di Chrome/Android):</label>
+          <label class="block text-[#94a3b8]">Kode Teks QRIS (Opsional â€” terisi otomatis saat upload foto di Chrome/Android):</label>
           <div class="flex gap-2">
             <input id="qris-string-input" type="text" placeholder="000201010211..."
               class="mc-input flex-1 px-3 py-2 rounded-xl font-mono text-xs" />
@@ -959,7 +1012,7 @@
             <label class="block text-[#94a3b8] font-medium mb-1">Kode Barcode (Opsional)</label>
             <div class="flex gap-1.5">
               <input id="item-barcode" type="text" placeholder="Scan / ketik..." class="mc-input flex-1 min-w-0 w-full px-3 py-2 rounded-xl font-mono" />
-              <button type="button" onclick="scanForItem()" aria-label="Scan barcode" class="mc-btn-cyan px-3 rounded-xl cursor-pointer">📷</button>
+              <button type="button" onclick="scanForItem()" aria-label="Scan barcode" class="mc-btn-cyan px-3 rounded-xl cursor-pointer">ðŸ“·</button>
             </div>
           </div>
         </div>
@@ -1081,7 +1134,7 @@
   </div>
 
   <div id="progress" class="hidden" role="progressbar" aria-label="Memuat"><i></i><span></span></div>
-  <button type="button" id="to-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Kembali ke atas">↑</button>
+  <button type="button" id="to-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Kembali ke atas">â†‘</button>
 
   <div id="modal-confirm" class="hidden fixed inset-0 z-[60] bg-black/75 flex items-center justify-center p-4" style="z-index:65">
     <div class="mc-card w-full max-w-sm rounded-2xl p-5 space-y-4">
@@ -1119,7 +1172,7 @@
       <circle cx="32" cy="48" r="9" fill="#1e3a8a" stroke="#38bdf8" stroke-width="3"/>
     </svg>
     <div id="welcome" class="hidden mc-card rounded-2xl p-5 space-y-3">
-      <div class="text-[11px] font-mono text-emerald-300">● ORBIT TERCAPAI</div>
+      <div class="text-[11px] font-mono text-emerald-300">â— ORBIT TERCAPAI</div>
       <h2 class="text-xl font-black italic text-white">SELAMAT DATANG, <span id="welcome-name"></span>!</h2>
       <div id="welcome-stats" class="grid grid-cols-3 gap-2"></div>
       <div class="text-[11px] text-[#94a3b8]">Ketuk untuk lanjut</div>
@@ -1581,46 +1634,155 @@
       document.getElementById('modal-scanner').classList.add('hidden');
     }
 
+    const PT_STEP = 30;
+    const pt = { sort: 'nama', dir: 1, status: '', limit: PT_STEP, open: new Set(), picking: false, picked: new Set(), filter: '', total: 0 };
+
     function renderPOS() {
       const q = document.getElementById('pos-search').value.trim().toLowerCase();
       const cat = document.getElementById('pos-cat').value;
-      const items = getComputedItems().filter(i => {
+      const filter = [q, cat, pt.status].join('|');
+      const box = document.getElementById('pt-scroll');
+      if (filter !== pt.filter) { pt.filter = filter; pt.limit = PT_STEP; box.scrollTop = 0; }
+
+      const found = getComputedItems().filter(i => {
         if (q && !i.nama.toLowerCase().includes(q) && !i.id.toLowerCase().includes(q) && !(i.barcode && i.barcode.toLowerCase().includes(q))) return false;
-        if (cat && i.kategori !== cat) return false;
-        return true;
+        return !cat || i.kategori === cat;
+      });
+      const items = found.filter(i => !pt.status || i.status === pt.status).sort((a, b) =>
+        pt.dir * (pt.sort === 'nama' ? a.nama.localeCompare(b.nama, 'id') : a[pt.sort] - b[pt.sort]));
+      pt.total = items.length;
+
+      document.getElementById('pt-chips').innerHTML = [['', 'Semua'], ['Aman', 'Aman'], ['Menipis', 'Hampir habis'], ['Habis', 'Habis']].map(([v, label]) =>
+        `<button type="button" class="pt-chip" data-status="${v}" aria-pressed="${pt.status === v}">${label} ${v ? found.filter(i => i.status === v).length : found.length}</button>`).join('');
+      document.querySelectorAll('#pt th [data-sort]').forEach(b => {
+        const on = b.dataset.sort === pt.sort, th = b.parentElement;
+        if (on) th.setAttribute('aria-sort', pt.dir > 0 ? 'ascending' : 'descending'); else th.removeAttribute('aria-sort');
+        const label = { nama: 'Barang', stok: 'Stok', jual: 'Harga' }[b.dataset.sort];
+        b.textContent = label + (on ? (pt.dir > 0 ? ' â†‘' : ' â†“') : '');
       });
 
-      const grid = document.getElementById('pos-grid');
-      if (!items.length) {
-        grid.innerHTML = '<div class="col-span-full py-8 text-center text-xs text-[#94a3b8]">Barang tidak ditemukan.</div>';
-      } else {
-        grid.innerHTML = items.map(i => {
-          const out = i.stok <= 0;
-          const dotColor = out ? 'bg-rose-400' : i.status === 'Menipis' ? 'bg-amber-400' : 'bg-emerald-400';
-          const textCol = out ? 'text-rose-400' : i.status === 'Menipis' ? 'text-amber-300' : 'text-emerald-300';
-          const catCol = getCategoryPillClass(i.kategori);
-          return `
-            <button type="button" onclick="addToCart('${escapeAttr(i.id)}')"
-              class="mc-tile rounded-2xl p-4 text-left cursor-pointer flex flex-col justify-between gap-2.5 ${out ? 'opacity-50' : ''}">
-              <div>
-                <div class="text-[11px] font-mono uppercase tracking-wider font-semibold ${catCol}">${escapeHtml(i.kategori)}</div>
-                <div class="flex items-start justify-between gap-2 mt-0.5">
-                  <span class="font-bold text-sm sm:text-base text-white">${escapeHtml(i.nama)}</span>
-                  <span class="inline-flex items-center gap-1 text-xs font-mono font-bold ${textCol} tabular-nums shrink-0">
-                    <span class="w-1.5 h-1.5 rounded-full ${dotColor}"></span>${i.stok}
-                  </span>
-                </div>
-                <div class="text-xs text-[#94a3b8]">${escapeHtml(i.satuan)}</div>
+      const shown = items.slice(0, pt.limit);
+      const owner = currentRole === 'owner';
+      const hue = name => [...name].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
+      document.getElementById('pt-body').innerHTML = shown.length ? shown.map(i => {
+        const open = pt.open.has(i.id), out = i.stok <= 0;
+        const grosir = i.wholesaleMin > 0 && i.wholesalePrice > 0 ? `â‰¥${i.wholesaleMin}: ${formatRp(i.wholesalePrice)}` : '-';
+        return `
+          <tr class="pt-row ${out ? 'out' : ''}" data-id="${escapeHtml(i.id)}">
+            <td class="pt-check"><input type="checkbox" tabindex="-1" style="width:20px;height:20px;accent-color:#38bdf8" ${pt.picked.has(i.id) ? 'checked' : ''} ${out ? 'disabled' : ''} aria-label="Pilih ${escapeHtml(i.nama)}"></td>
+            <td>
+              <div class="flex items-center gap-2">
+                <span class="pt-ava" style="background:hsl(${hue(i.nama)} 70% 66%)">${escapeHtml(i.nama.slice(0, 2).toUpperCase())}</span>
+                <div><div class="font-bold text-white">${escapeHtml(i.nama)}</div><div class="pt-sub text-[11px] text-[#94a3b8]"></div></div>
               </div>
-              <div>
-                <div class="font-mono text-sm sm:text-base font-bold text-white tabular-nums">${formatRp(i.jual)}</div>
-                ${(i.wholesaleMin > 0 && i.wholesalePrice > 0) ? `<div class="text-[10px] font-mono text-emerald-300 mt-0.5">Grosir &ge;${i.wholesaleMin}: ${formatRp(i.wholesalePrice)}</div>` : ''}
-              </div>
-            </button>
-          `;
-        }).join('');
-      }
+            </td>
+            <td class="pt-wide ${getCategoryPillClass(i.kategori)}">${escapeHtml(i.kategori)}</td>
+            <td class="pt-wide text-[#94a3b8]">${escapeHtml(i.satuan)}</td>
+            <td><span class="pt-badge ${i.status}">â— ${i.stok}</span></td>
+            <td class="pt-num font-mono font-bold text-white tabular-nums">${formatRp(i.jual)}</td>
+            <td class="pt-exp"><button type="button" class="pt-toggle" aria-expanded="${open}" aria-label="Detail ${escapeHtml(i.nama)}">${open ? 'â–²' : 'â–¼'}</button></td>
+          </tr>
+          ${open ? `<tr class="pt-detail"><td colspan="7">
+            <div class="grid grid-cols-2 gap-x-3 gap-y-2 text-xs">
+              ${[['Kode', i.id], ['Barcode', i.barcode || '-'], ['Jenis', i.kategori], ['Satuan', i.satuan], ['Harga grosir', grosir], ['Terjual', i.totalKeluar]].map(([k, v]) => `<div><div class="text-[10px] text-[#94a3b8]">${k}</div><div class="text-white font-semibold">${escapeHtml(v)}</div></div>`).join('')}
+              ${owner ? `<div class="col-span-2"><div class="text-[10px] text-[#94a3b8]">Harga jual (ketuk dua kali untuk ubah)</div><div class="pt-price mc-inset rounded-lg px-3 py-2 font-mono font-bold text-sky-300 cursor-pointer" data-id="${escapeHtml(i.id)}">${formatRp(i.jual)}</div></div>` : ''}
+            </div></td></tr>` : ''}`;
+      }).join('') : '<tr><td colspan="7" class="text-center text-xs text-[#94a3b8]">Barang tidak ditemukan.</td></tr>';
+
+      document.getElementById('pt').classList.toggle('picking', pt.picking);
+      document.getElementById('pt-count').textContent = `${items.length} barang`;
+      document.getElementById('pt-foot').textContent = shown.length < items.length
+        ? `Menampilkan ${shown.length} dari ${items.length}, geser untuk lanjut`
+        : pt.picking ? 'Ketuk baris untuk memilih' : 'Ketuk baris untuk masuk keranjang, â–¼ untuk detail';
       renderCart();
+    }
+
+    // Tandai barang yang sudah ada di keranjang
+    function paintPosRows() {
+      const inCart = new Map(cart.map(c => [c.id, c.qty]));
+      document.querySelectorAll('#pt-body tr.pt-row').forEach(tr => {
+        const qty = inCart.get(tr.dataset.id);
+        const item = state.items.find(i => i.id === tr.dataset.id);
+        tr.classList.toggle('in-cart', !!qty);
+        tr.querySelector('.pt-sub').textContent = qty ? `${qty} di keranjang` : (item ? item.satuan : '');
+      });
+      const add = document.getElementById('pt-add');
+      add.classList.toggle('hidden', !pt.picking);
+      add.textContent = `+ Keranjang (${pt.picked.size})`;
+      add.disabled = !pt.picked.size;
+      add.style.opacity = pt.picked.size ? 1 : .45;
+      document.getElementById('pt-mode').textContent = pt.picking ? 'Batal' : 'â˜‘ Pilih banyak';
+    }
+
+    function togglePosPick() { pt.picking = !pt.picking; pt.picked.clear(); renderPOS(); }
+    function addPickedToCart() {
+      const ids = [...pt.picked];
+      pt.picking = false; pt.picked.clear();
+      ids.forEach(addToCart);
+      renderPOS();
+      showToast(`${ids.length} barang dimasukkan ke keranjang.`);
+    }
+
+    function editPriceInline(cell) {
+      if (currentRole !== 'owner' || cell.querySelector('input')) return;
+      const item = state.items.find(i => i.id === cell.dataset.id);
+      if (!item) return;
+      const input = document.createElement('input');
+      input.type = 'number'; input.min = 0; input.value = item.jual; input.enterKeyHint = 'done';
+      input.className = 'w-full bg-transparent outline-none';
+      cell.textContent = ''; cell.appendChild(input); input.focus(); input.select();
+      let done = false;
+      const finish = async save => {
+        if (done) return; done = true;
+        const price = parseInt(input.value, 10);
+        if (save && price >= 0 && price !== item.jual && await askConfirm(`Harga ${item.nama}: ${formatRp(item.jual)} â†’ ${formatRp(price)}`)) {
+          // data bisa sudah diganti hasil sinkron selagi popup terbuka
+          const now = state.items.find(i => i.id === item.id);
+          if (now) {
+            now.jual = price; now.tglUpdate = formatIndoDate();
+            cart.forEach(c => { if (c.id === now.id) c.jual = price; });
+            saveState(); renderAll();
+            showToast(`Harga ${now.nama} diubah.`);
+            pushToGas({ action: 'edit_item', item: now, oldName: now.nama });
+            return;
+          }
+        }
+        renderPOS();
+      };
+      input.onkeydown = e => { if (e.key === 'Enter') finish(true); if (e.key === 'Escape') finish(false); };
+      input.onblur = () => finish(true);
+    }
+
+    function initPosTable() {
+      const root = document.getElementById('pos-grid'), box = document.getElementById('pt-scroll');
+      let lastTap = 0, lastCell = '';
+      root.addEventListener('click', e => {
+        const chip = e.target.closest('[data-status]'), sort = e.target.closest('[data-sort]');
+        const price = e.target.closest('.pt-price'), row = e.target.closest('tr.pt-row');
+        if (chip) { pt.status = chip.dataset.status; renderPOS(); return; }
+        if (sort) {
+          pt.dir = pt.sort === sort.dataset.sort ? -pt.dir : 1;
+          pt.sort = sort.dataset.sort; renderPOS(); return;
+        }
+        if (price) {  // ketuk dua kali (dblclick tidak selalu jalan di HP)
+          if (lastCell === price.dataset.id && e.timeStamp - lastTap < 450) editPriceInline(price);
+          lastCell = price.dataset.id; lastTap = e.timeStamp; return;
+        }
+        if (!row) return;
+        const id = row.dataset.id;
+        if (e.target.closest('.pt-toggle')) { pt.open.has(id) ? pt.open.delete(id) : pt.open.add(id); renderPOS(); return; }
+        if (pt.picking) {
+          const check = row.querySelector('input');
+          if (check.disabled) return;
+          pt.picked.has(id) ? pt.picked.delete(id) : pt.picked.add(id);
+          check.checked = pt.picked.has(id); paintPosRows(); return;
+        }
+        addToCart(id);
+      });
+      // Muat bertahap saat digeser ke bawah
+      box.addEventListener('scroll', () => {
+        if (pt.limit < pt.total && box.scrollTop + box.clientHeight > box.scrollHeight - 80) { pt.limit += PT_STEP; renderPOS(); }
+      }, { passive: true });
     }
 
     function openServiceModal() {
@@ -1705,7 +1867,7 @@
       document.getElementById('btn-checkout').disabled = cart.length === 0;
 
       if (!cart.length) {
-        container.innerHTML = '<div class="mc-inset rounded-xl py-6 px-3 text-center text-[#94a3b8]">Belum ada barang dipilih. Tekan kotak barang atau scan barcode.</div>';
+        container.innerHTML = '<div class="mc-inset rounded-xl py-6 px-3 text-center text-[#94a3b8]">Belum ada barang dipilih. Tekan baris barang atau scan barcode.</div>';
       } else {
         container.innerHTML = cart.map(c => {
           const unitPrice = getEffectivePrice(c);
@@ -1728,6 +1890,7 @@
           `;
         }).join('');
       }
+      paintPosRows();
       updateChange();
     }
 
@@ -1786,7 +1949,7 @@
       if (mode === 'statis' && !imgData && qrisStr) { try { svg = QR.renderSvg(qrisStr); } catch (_) {} }
       if (svg) {
         $q('qris-dynamic-svg').innerHTML = svg;
-        $q('qris-badge').textContent = mode === 'dinamis' ? 'QRIS DINAMIS • NOMINAL OTOMATIS' : 'QRIS STATIS';
+        $q('qris-badge').textContent = mode === 'dinamis' ? 'QRIS DINAMIS â€¢ NOMINAL OTOMATIS' : 'QRIS STATIS';
         $q('qris-dynamic-wrap').classList.remove('hidden');
       } else if (imgData) {
         $q('qris-preview-img').src = imgData;
@@ -1845,7 +2008,7 @@
 
       saveState(); clearCart(); renderAll();
 
-      document.getElementById('rcp-date').textContent = `${today} • ${timeStr}`;
+      document.getElementById('rcp-date').textContent = `${today} â€¢ ${timeStr}`;
       document.getElementById('rcp-items').innerHTML = receiptCart.map(c => `
         <div class="flex justify-between"><span>${escapeHtml(c.nama)} x${c.qty}</span><span class="font-mono tabular-nums">${formatRp(c.unitPrice * c.qty)}</span></div>
       `).join('') + (discount > 0 ? `<div class="flex justify-between text-amber-300 pt-1 border-t border-dashed border-[#284b6e]"><span>Diskon</span><span class="font-mono tabular-nums">-${formatRp(discount)}</span></div>` : '');
@@ -2246,7 +2409,7 @@
       ticker('kpi-sku', totalSku, String);
       document.getElementById('kpi-kategori').textContent = `${categories} jenis barang`;
       ticker('kpi-stok', totalStok, String);
-      document.getElementById('kpi-flow').textContent = `Masuk ${totalMasuk} • Keluar ${totalKeluar}`;
+      document.getElementById('kpi-flow').textContent = `Masuk ${totalMasuk} â€¢ Keluar ${totalKeluar}`;
       ticker('kpi-modal', totalModal);
       document.getElementById('kpi-jual').textContent = `Jika terjual: ${formatRp(totalJual)}`;
       ticker('kpi-restok', needAttention.length, String);
@@ -2327,7 +2490,7 @@
             <td class="py-3 px-3.5 text-right font-mono tabular-nums font-bold text-sky-300">${formatRp(i.jual)}</td>
             <td class="py-3 px-3.5 text-right font-mono tabular-nums font-bold text-white">${i.stok}</td>
             <td class="py-3 px-3.5"><span class="px-2.5 py-0.5 rounded-full border text-xs font-semibold ${badgeClass}">${statusLabel}</span></td>
-            ${isOwner ? `<td class="py-3 px-3.5 text-right"><button type="button" onclick="openRowMenu(this, '${escapeAttr(i.id)}')" class="mc-btn px-3 py-1 rounded-lg text-xs font-semibold cursor-pointer whitespace-nowrap">Menu ▾</button></td>` : ''}
+            ${isOwner ? `<td class="py-3 px-3.5 text-right"><button type="button" onclick="openRowMenu(this, '${escapeAttr(i.id)}')" class="mc-btn px-3 py-1 rounded-lg text-xs font-semibold cursor-pointer whitespace-nowrap">Menu â–¾</button></td>` : ''}
           </tr>
         `;
       }).join('');
@@ -2359,7 +2522,7 @@
       });
       const sumIn = list.filter(t => t.jenis === 'Masuk').reduce((s, t) => s + Number(t.jumlah), 0);
       const sumOut = list.filter(t => t.jenis === 'Keluar').reduce((s, t) => s + Number(t.jumlah), 0);
-      document.getElementById('tx-summary').textContent = `Masuk: ${sumIn} • Keluar: ${sumOut}`;
+      document.getElementById('tx-summary').textContent = `Masuk: ${sumIn} â€¢ Keluar: ${sumOut}`;
 
       const tbody = document.getElementById('tx-tbody');
       const isOwner = currentRole === 'owner';
@@ -3133,7 +3296,7 @@
 
     function paintBar(name) {
       const m = MULTI[name], bar = $('multi-' + name), q = a => bar.querySelector(`[data-act="${a}"]`);
-      q('mode').textContent = m.on ? 'Selesai' : '☑ Pilih banyak';
+      q('mode').textContent = m.on ? 'Selesai' : 'â˜‘ Pilih banyak';
       q('all').classList.toggle('hidden', !m.on);
       q('del').classList.toggle('hidden', !m.on);
       q('del').textContent = `Hapus (${m.picked.size})`;
@@ -3248,6 +3411,7 @@
 
     initSelects();
     initMulti();
+    initPosTable();
     initAuth();
     switchTab('kasir');
     initReveal();
