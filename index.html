@@ -230,14 +230,17 @@
     <div class="planet"></div><div class="earth"></div>
     <div class="mc-card w-full max-w-sm rounded-2xl p-6 space-y-5 text-center border-sky-500/30">
       <div class="space-y-1">
-        <h2 class="text-2xl font-black italic text-white pt-2">TOKO <span class="text-amber-300" data-scramble>3 Saudara</span></h2>
-        <p class="text-xs text-[#94a3b8]">Pilih akun, isi (PIN) lalu luncurkan</p>
+        <span class="px-2.5 py-0.5 rounded-full bg-sky-500/15 border border-sky-400/40 text-sky-300 font-mono text-xs font-bold tracking-wider">
+          LOGIN KASIR TOKO
+        </span>
+        <h2 class="text-2xl font-black italic text-white pt-2">SIAP <span class="text-amber-300" data-scramble>MELUNCUR?</span></h2>
+        <p class="text-xs text-[#94a3b8]">Pilih akun, isi bahan bakar (PIN), lalu luncurkan</p>
       </div>
 
       <div class="grid grid-cols-2 gap-2.5">
         <button type="button" id="login-role-karyawan" onclick="selectLoginRole('karyawan')"
           class="py-3 px-3 rounded-xl text-xs sm:text-sm font-bold cursor-pointer">
-          Kasir
+          Karyawan
         </button>
         <button type="button" id="login-role-owner" onclick="selectLoginRole('owner')"
           class="py-3 px-3 rounded-xl text-xs sm:text-sm font-bold cursor-pointer">
@@ -245,16 +248,16 @@
         </button>
       </div>
 
-      <form onsubmit="submitLogin(event)" class="space-y-3 text-center">
+      <form onsubmit="submitLogin(event)" class="space-y-3 text-left">
         <div>
-          <label class="block text-xs text-[#8EFF24] mb-1">Masukkan PIN (6 angka):</label>
+          <label class="block text-xs text-[#94a3b8] mb-1">Masukkan PIN (6 angka):</label>
           <input id="login-pin" type="password" inputmode="numeric" maxlength="12" required placeholder="••••••"
             oninput="paintFuel()" class="mc-input w-full px-4 py-3 rounded-xl text-center font-mono text-lg tracking-widest" />
           <div id="fuel" class="fuel mt-2"><i></i><i></i><i></i><i></i><i></i><i></i></div>
         </div>
         <div id="login-error" class="hidden text-xs text-rose-400 text-center font-medium"></div>
         <button type="submit" class="mc-btn-cyan w-full py-3 rounded-xl text-sm font-bold cursor-pointer">
-          🚀 LOGIN
+          🚀 LUNCURKAN
         </button>
       </form>
 
@@ -732,10 +735,15 @@
         <div id="qris-total-display" class="font-mono text-2xl font-bold tabular-nums mt-0.5 text-sky-300">Rp 0</div>
       </div>
 
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" id="qris-mode-dinamis" onclick="setQrisMode('dinamis')"></button>
+        <button type="button" id="qris-mode-statis" onclick="setQrisMode('statis')"></button>
+      </div>
+
       <div id="qris-image-box" class="flex flex-col items-center justify-center min-h-[220px] rounded-xl border-2 border-dashed border-[#284b6e] bg-white p-3">
         <div id="qris-dynamic-wrap" class="hidden flex flex-col items-center gap-2">
           <div id="qris-dynamic-svg" class="w-52 h-52 flex items-center justify-center"></div>
-          <span class="px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-bold tracking-wider">QRIS DINAMIS &bull; NOMINAL OTOMATIS</span>
+          <span id="qris-badge" class="px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-bold tracking-wider"></span>
         </div>
         <img id="qris-preview-img" src="" alt="QRIS Toko" class="hidden max-h-60 w-auto object-contain rounded" />
         <div id="qris-empty-msg" class="text-xs text-slate-600 space-y-2.5 p-3">
@@ -915,7 +923,7 @@
   </div>
 
   <!-- MODAL: SCAN BARCODE KAMERA -->
-  <div id="modal-scanner" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+  <div id="modal-scanner" style="z-index:55" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
     <div class="mc-card w-full max-w-md rounded-2xl p-5 space-y-4 text-center">
       <div class="flex items-center justify-between">
         <span class="px-2.5 py-0.5 rounded-full bg-sky-500/20 border border-sky-400/40 text-sky-300 font-mono text-xs font-bold">SCANNER</span>
@@ -949,7 +957,10 @@
           </div>
           <div>
             <label class="block text-[#94a3b8] font-medium mb-1">Kode Barcode (Opsional)</label>
-            <input id="item-barcode" type="text" placeholder="Scan / ketik barcode..." class="mc-input w-full px-3 py-2 rounded-xl font-mono" />
+            <div class="flex gap-1.5">
+              <input id="item-barcode" type="text" placeholder="Scan / ketik..." class="mc-input flex-1 min-w-0 w-full px-3 py-2 rounded-xl font-mono" />
+              <button type="button" onclick="scanForItem()" aria-label="Scan barcode" class="mc-btn-cyan px-3 rounded-xl cursor-pointer">📷</button>
+            </div>
           </div>
         </div>
         <div>
@@ -957,13 +968,19 @@
           <input id="item-nama" type="text" required placeholder="Contoh: Dove" class="mc-input w-full px-3 py-2 rounded-xl" />
         </div>
         <div class="grid grid-cols-2 gap-3">
-          <div>
+          <div class="min-w-0">
             <label class="block text-[#94a3b8] font-medium mb-1">Jenis / Kategori</label>
-            <input id="item-kategori" type="text" required placeholder="Sabun Mandi" class="mc-input w-full px-3 py-2 rounded-xl" />
+            <div class="flex gap-1.5">
+              <div class="flex-1 min-w-0 flex flex-col"><select id="item-kategori" class="mc-input w-full px-3 py-2 rounded-xl"></select></div>
+              <button type="button" onclick="openListModal('kategori')" aria-label="Tambah Jenis / Kategori" class="mc-btn px-3 rounded-xl font-bold text-sky-300 cursor-pointer">+</button>
+            </div>
           </div>
-          <div>
+          <div class="min-w-0">
             <label class="block text-[#94a3b8] font-medium mb-1">Satuan</label>
-            <input id="item-satuan" type="text" required placeholder="Botol / Pcs" class="mc-input w-full px-3 py-2 rounded-xl" />
+            <div class="flex gap-1.5">
+              <div class="flex-1 min-w-0 flex flex-col"><select id="item-satuan" class="mc-input w-full px-3 py-2 rounded-xl"></select></div>
+              <button type="button" onclick="openListModal('satuan')" aria-label="Tambah Satuan" class="mc-btn px-3 rounded-xl font-bold text-sky-300 cursor-pointer">+</button>
+            </div>
           </div>
         </div>
         <div class="grid grid-cols-3 gap-3">
@@ -1074,6 +1091,20 @@
         <button type="button" onclick="answerConfirm(false)" class="mc-btn px-4 py-2 rounded-xl text-sm font-semibold cursor-pointer">Batal</button>
         <button type="button" id="confirm-ok" onclick="answerConfirm(true)" class="mc-btn-emerald px-4 py-2 rounded-xl text-sm font-bold cursor-pointer"></button>
       </div>
+    </div>
+  </div>
+
+  <div id="modal-list" class="hidden fixed inset-0 bg-black/75 flex items-center justify-center p-4" style="z-index:60">
+    <div class="mc-card w-full max-w-sm rounded-2xl p-5 space-y-3 text-sm">
+      <div class="flex items-center justify-between">
+        <h3 id="list-title" class="text-base font-bold text-white"></h3>
+        <button type="button" onclick="closeListModal()" aria-label="Tutup" class="text-[#94a3b8] text-xl cursor-pointer">&times;</button>
+      </div>
+      <form onsubmit="addListValue(event)" class="flex gap-2">
+        <input id="list-input" type="text" maxlength="30" required class="mc-input flex-1 min-w-0 w-full px-3 py-2 rounded-xl" />
+        <button type="submit" class="mc-btn-emerald px-4 rounded-xl font-bold cursor-pointer">Tambah</button>
+      </form>
+      <div id="list-values" class="space-y-1.5 max-h-56 overflow-y-auto"></div>
     </div>
   </div>
 
@@ -1481,6 +1512,16 @@
       }
     }
 
+    let scanTarget = null;
+    function scanForItem() {
+      scanTarget = code => {
+        document.getElementById('item-barcode').value = code;
+        const sama = state.items.find(i => i.barcode === code && i.id !== document.getElementById('item-edit-id').value);
+        showToast(sama ? `Awas, barcode ini sudah dipakai ${sama.nama}.` : `Barcode terbaca: ${code}`);
+      };
+      openScannerModal();
+    }
+    document.getElementById('item-barcode').addEventListener('keydown', e => { if (e.key === 'Enter') e.preventDefault(); });
     let scannerStream = null;
     let scannerActive = false;
     async function openScannerModal() {
@@ -1510,6 +1551,7 @@
             const codes = await detector.detect(video);
             if (codes && codes.length) {
               const code = codes[0].rawValue.trim();
+              if (scanTarget) { playBeep(); const done = scanTarget; closeScannerModal(); done(code); return; }
               const item = getComputedItems().find(i => (i.barcode && i.barcode === code) || i.id === code);
               if (item) {
                 playBeep();
@@ -1531,6 +1573,7 @@
     }
     function closeScannerModal() {
       scannerActive = false;
+      scanTarget = null;
       if (scannerStream) {
         scannerStream.getTracks().forEach(t => t.stop());
         scannerStream = null;
@@ -1719,40 +1762,42 @@
       }
     }
 
+    const QRIS_MODE_KEY = 'stok_barang_qris_mode_v1';
+    function setQrisMode(mode) { localStorage.setItem(QRIS_MODE_KEY, mode); openQrisModal(); }
     function openQrisModal() {
       const total = getCartTotal();
-      document.getElementById('qris-total-display').textContent = formatRp(total);
-      const qrisStr = getQrisString();
-      const imgData = getQrisImg();
-      const dynWrap = document.getElementById('qris-dynamic-wrap');
-      const dynSvg = document.getElementById('qris-dynamic-svg');
-      const imgEl = document.getElementById('qris-preview-img');
-      const emptyEl = document.getElementById('qris-empty-msg');
-      const step2 = document.getElementById('qris-step2-hint');
+      const $q = id => document.getElementById(id);
+      $q('qris-total-display').textContent = formatRp(total);
+      const qrisStr = getQrisString(), imgData = getQrisImg();
+      let mode = localStorage.getItem(QRIS_MODE_KEY) || (qrisStr ? 'dinamis' : 'statis');
+      // QR dinamis butuh kode teks QRIS
+      let dynamic = '';
+      if (qrisStr) { try { dynamic = QR.renderSvg(makeDynamicQRIS(qrisStr, total)); } catch (_) {} }
+      if (!dynamic) mode = 'statis';
+      [['dinamis', 'Dinamis (otomatis)'], ['statis', 'Statis (ketik nominal)']].forEach(([m, label]) => {
+        const b = $q('qris-mode-' + m);
+        b.textContent = label;
+        b.disabled = m === 'dinamis' && !dynamic;
+        b.className = 'py-2.5 px-2 rounded-xl text-xs font-bold cursor-pointer disabled:opacity-40 ' + (m === mode ? 'mc-btn-cyan' : 'mc-btn');
+      });
 
-      dynWrap.classList.add('hidden');
-      imgEl.classList.add('hidden');
-      emptyEl.classList.add('hidden');
-
-      if (qrisStr) {
-        try {
-          const dynPayload = makeDynamicQRIS(qrisStr, total);
-          dynSvg.innerHTML = QR.renderSvg(dynPayload);
-          dynWrap.classList.remove('hidden');
-          step2.innerHTML = `2. Nominal <strong class="font-mono text-emerald-400">${formatRp(total)}</strong> terisi otomatis di HP pembeli (pembeli tinggal bayar &amp; masukkan PIN).`;
-        } catch (err) {
-          if (imgData) { imgEl.src = imgData; imgEl.classList.remove('hidden'); }
-          else emptyEl.classList.remove('hidden');
-        }
+      ['qris-dynamic-wrap', 'qris-preview-img', 'qris-empty-msg'].forEach(id => $q(id).classList.add('hidden'));
+      let svg = mode === 'dinamis' ? dynamic : '';
+      if (mode === 'statis' && !imgData && qrisStr) { try { svg = QR.renderSvg(qrisStr); } catch (_) {} }
+      if (svg) {
+        $q('qris-dynamic-svg').innerHTML = svg;
+        $q('qris-badge').textContent = mode === 'dinamis' ? 'QRIS DINAMIS • NOMINAL OTOMATIS' : 'QRIS STATIS';
+        $q('qris-dynamic-wrap').classList.remove('hidden');
       } else if (imgData) {
-        imgEl.src = imgData;
-        imgEl.classList.remove('hidden');
-        step2.innerHTML = `2. Pastikan pembeli mengetik nominal <strong class="font-mono text-emerald-400">${formatRp(total)}</strong> dan uang sudah masuk di HP toko.`;
+        $q('qris-preview-img').src = imgData;
+        $q('qris-preview-img').classList.remove('hidden');
       } else {
-        emptyEl.classList.remove('hidden');
-        step2.innerHTML = `2. Pastikan nominal <strong class="font-mono text-emerald-400">${formatRp(total)}</strong> sudah masuk di HP toko.`;
+        $q('qris-empty-msg').classList.remove('hidden');
       }
-      document.getElementById('modal-qris').classList.remove('hidden');
+      $q('qris-step2-hint').innerHTML = mode === 'dinamis'
+        ? `2. Nominal <strong class="font-mono text-emerald-400">${formatRp(total)}</strong> terisi otomatis di HP pembeli.`
+        : `2. Pembeli <b>mengetik sendiri</b> nominal <strong class="font-mono text-emerald-400">${formatRp(total)}</strong>. Cek uang masuk sesuai jumlah itu.`;
+      $q('modal-qris').classList.remove('hidden');
     }
     function closeQrisModal() { document.getElementById('modal-qris').classList.add('hidden'); }
     function confirmQrisPayment() {
@@ -2415,25 +2460,28 @@
         const item = state.items.find(i => i.id === editId);
         if (!item) return;
         title.textContent = `Ubah Data ${item.nama}`;
+        fillItemSelects(item.kategori, item.satuan);
         document.getElementById('item-id').value = item.id; document.getElementById('item-id').readOnly = true;
         document.getElementById('item-barcode').value = item.barcode || '';
-        document.getElementById('item-nama').value = item.nama; document.getElementById('item-kategori').value = item.kategori;
-        document.getElementById('item-satuan').value = item.satuan; document.getElementById('item-modal').value = item.modal;
+        document.getElementById('item-nama').value = item.nama; 
+        document.getElementById('item-modal').value = item.modal;
         document.getElementById('item-jual').value = item.jual; document.getElementById('item-min').value = item.minStok;
         document.getElementById('item-wholesale-min').value = item.wholesaleMin || 0;
         document.getElementById('item-wholesale-price').value = item.wholesalePrice || 0;
       } else {
         title.textContent = 'Tambah Barang Baru';
+        fillItemSelects('Sabun Mandi', 'Botol');
         const maxNo = Math.max(0, ...state.items.map(i => parseInt(String(i.id).replace(/\D/g, ''), 10) || 0));
         document.getElementById('item-id').value = `BRG-${String(maxNo + 1).padStart(4, '0')}`;
         document.getElementById('item-id').readOnly = false;
         document.getElementById('item-barcode').value = '';
-        document.getElementById('item-nama').value = ''; document.getElementById('item-kategori').value = 'Sabun Mandi';
-        document.getElementById('item-satuan').value = 'Botol'; document.getElementById('item-modal').value = 4000;
+        document.getElementById('item-nama').value = '';
+        document.getElementById('item-modal').value = 4000;
         document.getElementById('item-jual').value = 5000; document.getElementById('item-min').value = 3;
         document.getElementById('item-wholesale-min').value = 0;
         document.getElementById('item-wholesale-price').value = 0;
       }
+      syncSelects();
       document.getElementById('modal-item').classList.remove('hidden');
     }
     function closeItemModal() { document.getElementById('modal-item').classList.add('hidden'); }
@@ -2919,7 +2967,7 @@
     document.addEventListener('click', e => { if (ddOwner && !ddOwner.contains(e.target) && !e.target.closest('#dd-menu')) closeMenu(); }, true);
     window.addEventListener('scroll', e => { if (ddOwner && !(e.target.closest && e.target.closest('#dd-menu'))) closeMenu(); }, true);
 
-    const SELECTS = ['pos-cat', 'master-cat', 'master-status', 'tx-filter-item', 'tx-filter-type', 'tx-item'];
+    const SELECTS = ['item-kategori', 'item-satuan', 'pos-cat', 'master-cat', 'master-status', 'tx-filter-item', 'tx-filter-type', 'tx-item'];
     function initSelects() {
       SELECTS.forEach(id => {
         const sel = $(id);
@@ -2950,6 +2998,69 @@
         { label: 'Ubah barang', run: () => openItemModal(itemId) },
         { label: 'Hapus barang', danger: true, run: () => deleteItem(itemId) }
       ]);
+    }
+
+    /* ---------- Kategori & Satuan ---------- */
+    const LISTS = {
+      kategori: { key: 'stok_barang_kategori_v1', title: 'Kategori', select: 'item-kategori', base: ['Sabun Mandi', 'Sampo'] },
+      satuan:   { key: 'stok_barang_satuan_v1',   title: 'Satuan',   select: 'item-satuan',   base: ['Botol', 'Pcs', 'Renteng', 'Pack', 'Dus', 'Kg', 'Liter'] }
+    };
+    let listType = 'kategori';
+    function loadList(type) {
+      try { const v = JSON.parse(localStorage.getItem(LISTS[type].key)); if (Array.isArray(v)) return v; } catch (_) {}
+      return LISTS[type].base;
+    }
+    // Daftar tersimpan + yang sudah dipakai barang (ikut tersinkron dari Sheets)
+    function listValues(type) {
+      const all = [...loadList(type), ...state.items.map(i => i[type])].filter(Boolean);
+      return [...new Map(all.map(v => [v.toLowerCase(), v])).values()].sort((a, b) => a.localeCompare(b, 'id'));
+    }
+    function fillSelect(type, chosen) {
+      const sel = $(LISTS[type].select), values = listValues(type);
+      sel.innerHTML = values.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
+      const match = values.find(v => v.toLowerCase() === String(chosen || '').toLowerCase());
+      sel.value = match || values[0] || '';
+    }
+    function fillItemSelects(kategori, satuan) { fillSelect('kategori', kategori); fillSelect('satuan', satuan); }
+    function openListModal(type) {
+      listType = type;
+      $('list-title').textContent = 'Daftar ' + LISTS[type].title;
+      $('list-input').value = '';
+      $('list-input').placeholder = LISTS[type].title + ' baru';
+      renderList();
+      $('modal-list').classList.remove('hidden');
+    }
+    function closeListModal() { $('modal-list').classList.add('hidden'); }
+    function renderList() {
+      const used = new Set(state.items.map(i => String(i[listType]).toLowerCase()));
+      $('list-values').innerHTML = '';
+      listValues(listType).forEach(v => {
+        const row = document.createElement('div');
+        row.className = 'mc-inset rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-white';
+        const name = document.createElement('span'); name.textContent = v; row.appendChild(name);
+        const act = document.createElement(used.has(v.toLowerCase()) ? 'span' : 'button');
+        if (act.tagName === 'BUTTON') {
+          act.type = 'button'; act.textContent = 'Hapus'; act.className = 'text-xs font-semibold text-rose-400 cursor-pointer';
+          act.onclick = () => removeListValue(v);
+        } else { act.textContent = 'dipakai'; act.className = 'text-[11px] text-[#94a3b8]'; }
+        row.appendChild(act);
+        $('list-values').appendChild(row);
+      });
+    }
+    function addListValue(e) {
+      e.preventDefault();
+      const v = $('list-input').value.trim();
+      if (!v) return;
+      const ada = listValues(listType).find(x => x.toLowerCase() === v.toLowerCase());
+      if (!ada) localStorage.setItem(LISTS[listType].key, JSON.stringify([...loadList(listType), v]));
+      fillSelect(listType, ada || v); syncSelects(); closeListModal();
+      showToast(ada ? `${ada} sudah ada, langsung dipilih.` : `${LISTS[listType].title} "${v}" ditambahkan.`);
+    }
+    async function removeListValue(v) {
+      if (!(await askConfirm(`Hapus "${v}" dari daftar?`, 'Hapus pilihan?', 'Hapus'))) return;
+      const prev = $(LISTS[listType].select).value;
+      localStorage.setItem(LISTS[listType].key, JSON.stringify(loadList(listType).filter(x => x.toLowerCase() !== v.toLowerCase())));
+      fillSelect(listType, prev); syncSelects(); renderList();
     }
 
     /* ---------- Multi hapus (khusus Owner) ---------- */
