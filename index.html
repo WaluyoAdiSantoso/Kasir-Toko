@@ -249,6 +249,40 @@
     .mc-card[class*="border-rose"] { --garis: #f87171; --garis2: #f59e0b; }
     #toast.mc-card { --isi: #0b2420; --garis: #34d399; --garis2: #38bdf8; }
 
+    /* ===== HP ===== */
+    #cart-bar { display: none; }
+    @media (max-width: 767px) {
+      #nav-wrap { top: auto !important; bottom: 0; padding: 0 !important; }
+      #floating-navbar.floating-pill-nav { width: 100%; border-radius: 18px 18px 0 0; gap: 0; padding: 6px 4px calc(6px + env(safe-area-inset-bottom)) !important; }
+      #floating-navbar > button, #floating-navbar > span { display: none !important; }
+      #floating-navbar.floating-pill-nav .pill-expandable { flex: 1; width: 100%; max-width: none !important; opacity: 1 !important; overflow: visible; pointer-events: auto !important; gap: 2px; }
+      #floating-navbar .tab-btn:not(.hidden) { flex: 1 1 0; min-width: 0; min-height: 46px; padding: 0 !important; font-size: 11px; }
+      #halaman { padding: 12px 10px 130px !important; min-height: 100vh; }
+      #toast { bottom: 76px; }
+      #to-top { bottom: 132px; }
+      #pt-scroll { max-height: 52vh; }
+      #cart-bar:not(.hidden) { display: block; position: fixed; left: 10px; right: 10px; bottom: 68px; z-index: 39; min-height: 48px; border-radius: 14px; background: #059669; color: #fff; font-weight: 800; font-size: 14px; box-shadow: 0 8px 20px rgba(0,0,0,.5); }
+      input, select, textarea { font-size: 16px !important; }
+
+      /* tabel Stok, Catatan, Pengeluaran, Kasbon jadi kartu per baris */
+      .kartu-hp, .kartu-hp tbody, .kartu-hp tr, .kartu-hp td { display: block; width: 100%; }
+      .kartu-hp thead { display: none; }
+      .kartu-hp tr { padding: 8px 4px; border-bottom: 1px solid #1d2c42; }
+      .kartu-hp td { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 4px 10px !important; text-align: right; white-space: normal !important; max-width: none !important; overflow: visible !important; }
+      .kartu-hp td::before { content: attr(data-label); flex: none; font-size: 11px; font-weight: 600; color: #94a3b8; text-align: left; }
+      .kartu-hp td[colspan] { display: block; text-align: center; }
+      .kartu-hp td.pick-cell { justify-content: flex-start; }
+    }
+
+    /* ===== PC ===== */
+    @media (min-width: 1024px) {
+      #halaman { max-width: 1280px; }
+      #pt-scroll { max-height: 68vh; }
+      #tab-akun:not(.hidden) { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+      #tab-akun > * { margin: 0 !important; }
+      #tab-akun > header { grid-column: 1 / -1; }
+    }
+
     /* Login roket */
     #login-screen { background: radial-gradient(circle at 50% 0%, #10203d, #050912 65%) !important; overflow: hidden auto; }
     .planet { position: absolute; top: 3%; right: 8px; width: 80px; height: 80px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #5eead4, #0e7490 75%); box-shadow: 0 0 40px rgba(45,212,191,.35); }
@@ -310,7 +344,7 @@
   </div>
 
   <!-- TOP FLOATING PILL NAVBAR (Backdrop Blur + Shrink on Scroll + Expand on Hover) -->
-  <div class="fixed top-3.5 inset-x-0 z-40 flex justify-center px-3 pointer-events-none">
+  <div id="nav-wrap" class="fixed top-3.5 inset-x-0 z-40 flex justify-center px-3 pointer-events-none">
     <nav id="floating-navbar" onclick="expandPillTemporarily(event)"
       class="floating-pill-nav pointer-events-auto rounded-full px-2.5 sm:px-3.5 py-1.5 flex items-center gap-2 sm:gap-3 whitespace-nowrap">
       <!-- Brand Icon (Always visible, even when shrunk!) -->
@@ -350,7 +384,7 @@
     </nav>
   </div>
 
-  <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-20 pb-10 space-y-5">
+  <div id="halaman" class="max-w-6xl mx-auto px-4 sm:px-6 pt-20 pb-10 space-y-5">
 
     <!-- Notifikasi -->
     <div id="toast" class="hidden mc-card rounded-xl px-4 py-3 text-xs sm:text-sm flex items-center justify-between gap-2 border-emerald-500/50 bg-emerald-950/40">
@@ -1147,6 +1181,7 @@
   </div>
 
   <div id="progress" class="hidden" role="progressbar" aria-label="Memuat"><i></i><span></span></div>
+  <button type="button" id="cart-bar" class="hidden" onclick="document.getElementById('pos-cart').closest('.mc-card').scrollIntoView({behavior:'smooth'})"></button>
   <button type="button" id="to-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Kembali ke atas">&#x2191;</button>
 
   <div id="modal-confirm" class="hidden fixed inset-0 z-[60] bg-black/75 flex items-center justify-center p-4" style="z-index:65">
@@ -1478,6 +1513,8 @@
       }
       if (tab !== activeTab && !goingBack) tabHistory.push(activeTab);
       activeTab = tab;
+      paintCartBar();
+      document.querySelector(`.tab-btn[data-tab="${tab}"]`).scrollIntoView({ block: 'nearest', inline: 'nearest' });
       if (tab === 'akun') { fillSettings(); syncSelects(); }
       animateTexts(sec);
     }
@@ -1913,6 +1950,7 @@
         }).join('');
       }
       paintPosRows();
+      paintCartBar();
       updateChange();
     }
 
@@ -2925,6 +2963,7 @@
       ['pin-karyawan-input', 'pin-owner-input', 'gas-key-input'].forEach(id => { document.getElementById(id).value = ''; });
       currentRole = '';
       tabHistory.length = 0;
+      document.getElementById('cart-bar').classList.add('hidden');
       localStorage.removeItem(ROLE_KEY);
       document.getElementById('login-pin').value = '';
       document.getElementById('login-error').classList.add('hidden');
@@ -3361,6 +3400,62 @@
       });
     }
 
+    /* ---------- HP: geser kiri/kanan untuk pindah tab ---------- */
+    const TAB_ORDER = ['kasir', 'master', 'transaksi', 'kasbon', 'dashboard', 'akun'];
+    function swipeTab(step) {
+      const list = TAB_ORDER.filter(t => t !== 'dashboard' || currentRole === 'owner');
+      const next = list[list.indexOf(activeTab) + step];
+      if (next) switchTab(next);
+    }
+    // Area yang memang bisa digeser ke samping (grafik, filter) tidak memindah tab
+    function scrollsSideways(el) {
+      for (; el && el !== document.body; el = el.parentElement) {
+        if (el.scrollWidth > el.clientWidth + 2 && /(auto|scroll)/.test(getComputedStyle(el).overflowX)) return true;
+      }
+      return false;
+    }
+    function initSwipe() {
+      let start = null;
+      document.addEventListener('touchstart', e => {
+        start = null;
+        const t = e.touches[0];
+        if (e.touches.length !== 1 || !currentRole || !(e.target instanceof Element)) return;
+        if (e.target.closest('[id^="modal-"], #login-screen, #launch, #dd-menu, #nav-wrap, input, textarea, select')) return;
+        // tepi layar dipakai HP untuk gestur Kembali
+        if (t.clientX < 24 || t.clientX > window.innerWidth - 24 || scrollsSideways(e.target)) return;
+        start = { x: t.clientX, y: t.clientY, at: e.timeStamp };
+      }, { passive: true });
+      document.addEventListener('touchcancel', () => { start = null; }, { passive: true });
+      document.addEventListener('touchend', e => {
+        if (!start) return;
+        const t = e.changedTouches[0], dx = t.clientX - start.x, dy = t.clientY - start.y;
+        const quick = e.timeStamp - start.at < 700;
+        start = null;
+        if (quick && Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 2) swipeTab(dx < 0 ? 1 : -1);
+      }, { passive: true });
+    }
+
+    /* ---------- HP: label kartu & tombol keranjang ---------- */
+    function initResponsive() {
+      ['master-tbody', 'tx-tbody', 'expense-tbody', 'kasbon-tbody'].forEach(id => {
+        const body = document.getElementById(id), table = body.closest('table');
+        table.classList.add('kartu-hp');
+        const label = () => {
+          const heads = [...table.querySelectorAll('thead th')].filter(th => !th.classList.contains('hidden'));
+          body.querySelectorAll('tr').forEach(tr => [...tr.children].forEach((td, i) => { td.dataset.label = heads[i] ? heads[i].textContent.trim() : ''; }));
+        };
+        new MutationObserver(label).observe(body, { childList: true });
+        label();
+      });
+      paintCartBar();
+    }
+    function paintCartBar() {
+      const bar = document.getElementById('cart-bar');
+      const count = cart.reduce((n, c) => n + c.qty, 0);
+      bar.classList.toggle('hidden', !count || activeTab !== 'kasir' || !currentRole);
+      bar.textContent = `${count} barang \u2022 ${formatRp(getCartTotal())} \u2193 Bayar`;
+    }
+
     /* ---------- Multi hapus (khusus Owner) ---------- */
     const MULTI = {
       master:  { tbody: 'master-tbody',  label: 'barang',      render: () => renderMaster() },
@@ -3553,6 +3648,8 @@
     updateConnBadge();
     initTextAnimation();
     initBack();
+    initSwipe();
+    initResponsive();
     flushQueue();
   </script>
 </body>
