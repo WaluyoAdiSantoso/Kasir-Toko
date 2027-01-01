@@ -477,6 +477,32 @@
     #kaki-status.sambung { color: #6ee7b7; text-shadow: 0 0 8px rgba(52,211,153,.9); }
     #kaki-status.putus { color: #fda4af; text-shadow: 0 0 8px rgba(251,113,133,.9); }
     #kepala-peran, #stok-jumlah, .pt-badge, .pt-chip, #stok-tabel .m-kondisi span, #master-tbody td span[class*="rounded-full"], span[class*="rounded-full"][class*="border"], #role-badge { text-shadow: 0 0 6px currentColor, 0 0 12px currentColor; }
+    /* ===== Status di header, popup di bawah header ===== */
+    #kepala-baris { display: flex; align-items: center; gap: 6px; }
+    #kaki-status { font-size: 10.5px; white-space: nowrap; }
+    #toast { top: calc(64px + env(safe-area-inset-top)); bottom: auto; }
+    @media (min-width: 1024px) { #toast { left: 108px; } }
+
+    /* ===== Footer di tengah, teks neon ===== */
+    #kaki { justify-content: center; }
+    #kaki-nama, #kepala-judul b { color: #a5f3fc; text-shadow: 0 0 6px #22d3ee, 0 0 14px rgba(34,211,238,.75); }
+
+    /* ===== Chip filter: outline neon; teks ikut neon hanya yang dipilih ===== */
+    .pt-chip, .pt-chip[aria-pressed="true"] { background: transparent; border-color: #22d3ee; }
+    .pt-chip { color: #94a3b8; text-shadow: none !important; box-shadow: 0 0 7px rgba(34,211,238,.55), inset 0 0 6px rgba(34,211,238,.25); }
+    .pt-chip[aria-pressed="true"] { color: #a5f3fc; text-shadow: 0 0 6px #22d3ee, 0 0 12px #22d3ee !important; box-shadow: 0 0 12px rgba(34,211,238,.85), inset 0 0 10px rgba(34,211,238,.45); }
+    #pt-chips { padding-top: 6px; }
+
+    /* ===== Semua label kapsul: outline bercahaya seperti label Habis ===== */
+    #pt-count, #stok-jumlah, .pt-badge, #kepala-peran, #role-badge, #alert-count, #stok-tabel .m-kondisi span, span.rounded-full[class*="border"] {
+      border: 1px solid currentColor !important; box-shadow: 0 0 8px currentColor, inset 0 0 6px currentColor !important; text-shadow: 0 0 6px currentColor, 0 0 12px currentColor; }
+
+    /* ===== Judul Stok dan tombol pilih dalam satu baris ===== */
+    .stok-judul { flex-wrap: nowrap; padding: 10px 10px 6px; gap: 6px; }
+    .stok-judul h2, #stok-jumlah { white-space: nowrap; }
+    #multi-master { margin-left: auto; padding: 0; gap: 5px; flex-wrap: nowrap; }
+    #multi-master button { min-height: 32px; padding: 0 8px; font-size: 11px; white-space: nowrap; }
+    @media (max-width: 479px) { .stok-judul:has([data-act="all"]:not(.hidden)) #stok-jumlah { display: none; } }
   </style>
 </head>
 <body class="antialiased m-0 p-0 min-h-screen">
@@ -520,9 +546,9 @@
     <button type="button" id="kepala-menu" onclick="bukaLaci()" aria-label="Buka menu" aria-controls="nav-wrap" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
     <div id="kepala-judul"><b id="kepala-tab">Kasir</b></div>
     <button type="button" id="kepala-naik" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Kembali ke atas">&#x2191; Atas</button>
-    <div id="kepala-kanan"><span id="kepala-peran"></span><time id="kepala-waktu"></time></div>
+    <div id="kepala-kanan"><div id="kepala-baris"><span id="kaki-status"></span><span id="kepala-peran"></span></div><time id="kepala-waktu"></time></div>
   </header>
-  <footer id="kaki"><span>Powered By Waluyo Adi Santoso</span><span id="kaki-status"></span></footer>
+  <footer id="kaki"><span>Powered By <b id="kaki-nama">Waluyo Adi Santoso</b></span></footer>
 
   <!-- SIDEBAR: laci di HP, rel kaca di PC -->
   <div id="nav-wrap" onclick="if (event.target === this) tutupLaci()">
@@ -3864,7 +3890,9 @@
           <button type="button" data-act="all" class="mc-btn px-3 py-1.5 rounded-lg font-semibold cursor-pointer">Pilih semua</button>
           <button type="button" data-act="del" class="mc-btn px-3 py-1.5 rounded-lg font-bold text-rose-400 cursor-pointer"></button>
           <button type="button" data-act="mode" class="mc-btn px-3 py-1.5 rounded-lg font-semibold cursor-pointer"></button>`;
-        wrap.before(bar);
+        // Di tab Stok tombolnya satu baris dengan judul
+        const judul = name === 'master' && wrap.parentElement.querySelector('.stok-judul');
+        if (judul) judul.appendChild(bar); else wrap.before(bar);
         bar.addEventListener('click', e => {
           const act = e.target.dataset.act;
           if (act === 'mode') { m.on = !m.on; m.picked.clear(); m.render(); }
