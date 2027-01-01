@@ -266,6 +266,71 @@
     #toast { bottom: 104px; }
     .m-exp { display: none; }
 
+    /* ===== Tombol loading ===== */
+    .morph { display: inline-flex !important; align-items: center; justify-content: center; flex: none !important; min-width: 0 !important; padding: 0 !important; margin-left: auto; margin-right: auto; overflow: hidden; white-space: nowrap; position: relative; border-radius: 99px !important; color: #fff !important; opacity: 1 !important; translate: none !important; transition: width .3s cubic-bezier(.65,0,.35,1), background-color .25s !important; }
+    form .morph { display: flex !important; }
+    .morph.m-load { background: #ff8a30 !important; color: transparent !important; }
+    .morph.m-load * { visibility: hidden; }
+    .morph.m-load::after { content: ''; position: absolute; left: 50%; top: 50%; width: 18px; height: 18px; margin: -9px; border-radius: 50%; border: 2.5px solid rgba(255,255,255,.35); border-top-color: #fff; animation: putar .7s linear infinite; }
+    .morph.m-ok { background: #1e9e5a !important; }
+    .morph.m-gagal { background: #dc2626 !important; }
+    .morph.m-antre { background: #d97706 !important; }
+    @keyframes putar { to { transform: rotate(360deg); } }
+
+    /* ===== Grafik ===== */
+    .g-garis { stroke-dasharray: 1; animation: lukis 1.4s ease-out both; }
+    @keyframes lukis { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+    .donat { display: flex; align-items: center; gap: 16px; }
+    .donat svg { width: 96px; height: 96px; flex: none; }
+    .donat-baris { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 12px; color: #cbd5e1; }
+    .donat-baris i { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+    .donat-baris b { margin-left: auto; color: #fff; white-space: nowrap; }
+    .donat-baris em { width: 36px; text-align: right; font-style: normal; color: #94a3b8; }
+    .bar-list { max-height: 340px; overflow-y: auto; }
+    .bar-baris { display: grid; grid-template-columns: minmax(0, 38%) 1fr 40px; align-items: center; gap: 10px; width: 100%; min-height: 38px; background: transparent; border-width: 0; cursor: pointer; font-size: 12px; color: #e2e8f0; text-align: left; }
+    .bar-nama { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .bar-jalur { height: 12px; border-radius: 99px; background: #141e30; overflow: hidden; }
+    .bar-jalur i { display: block; height: 100%; border-radius: 99px; transform-origin: left; animation: tumbuh .8s cubic-bezier(.22,1,.36,1) both; }
+    @keyframes tumbuh { from { transform: scaleX(0); } }
+    .bar-baris b { text-align: right; font-family: ui-monospace, monospace; }
+
+    /* ===== Tabel Stok ===== */
+    .stok-judul { display: flex; align-items: center; gap: 8px; padding: 12px 14px 4px; }
+    .stok-judul h2 { border-left: 3px solid #a78bfa; padding-left: 8px; }
+    #stok-jumlah { padding: 2px 8px; border-radius: 99px; background: rgba(167,139,250,.18); color: #c4b5fd; font: 700 11px monospace; }
+    .stok-judul small { display: none; margin-left: auto; color: #94a3b8; font-size: 11px; }
+    #stok-tabel th[data-msort] { cursor: pointer; user-select: none; }
+    #stok-tabel th[aria-sort="ascending"]::after { content: ' \2191'; color: #38bdf8; }
+    #stok-tabel th[aria-sort="descending"]::after { content: ' \2193'; color: #38bdf8; }
+    .stok-ava { display: none; }
+    @media (min-width: 768px) {
+      .stok-ava { display: inline-grid; place-items: center; width: 30px; height: 30px; margin-right: 10px; border-radius: 99px; color: #06101c; font-size: 11px; font-weight: 800; vertical-align: middle; }
+      #stok-tabel { width: 100%; }
+      #stok-tabel tbody tr { border-bottom: 1px solid #1d2c42; }
+      #stok-tabel td { height: 50px; vertical-align: middle; border: 0; }
+      #stok-tabel tbody tr:hover { background: #142238; }
+    }
+    @media (min-width: 1024px) {
+      .stok-judul small { display: inline; }
+      #stok-tabel thead th { position: sticky; top: 0; z-index: 2; background: #0a101b; }
+      #tab-master .overflow-x-auto { max-height: 68vh; overflow: auto; }
+
+      /* ===== Sidebar kaca ===== */
+      body::before { content: ''; position: fixed; left: -120px; top: 12%; width: 320px; height: 76%; border-radius: 50%; background: linear-gradient(#0ea5e9, #8b5cf6, #14b8a6); filter: blur(90px); opacity: .4; pointer-events: none; z-index: 0; }
+      #nav-wrap { top: 0; bottom: 0; left: 14px; right: auto; padding: 0; align-items: center; }
+      #floating-navbar { flex-direction: column; gap: 6px; width: 68px; height: auto; padding: 10px 8px; border-radius: 34px; filter: none; background: rgba(255,255,255,.10); -webkit-backdrop-filter: blur(14px) saturate(160%); backdrop-filter: blur(14px) saturate(160%); border: 1px solid rgba(255,255,255,.35); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 18px 40px rgba(0,0,0,.45); transition: width .4s cubic-bezier(.34,1.56,.64,1), border-radius .4s; }
+      #floating-navbar:hover, #floating-navbar:has(:focus-visible) { width: 210px; border-radius: 24px; background: rgba(30,41,59,.72); }
+      #floating-navbar::before { inset: auto; left: 8px; right: 8px; top: var(--ny, 10px); height: 48px; border-radius: 99px; background: rgba(255,255,255,.2); box-shadow: inset 0 1px 0 rgba(255,255,255,.4); -webkit-mask: none; mask: none; transition: top .4s cubic-bezier(.34,1.56,.64,1); }
+      #floating-navbar .tab-btn { flex: none; width: 100%; height: 48px; flex-direction: row; justify-content: flex-start; gap: 14px; padding-left: 15px; overflow: hidden; white-space: nowrap; font-size: 13px; color: #e2e8f0; }
+      #floating-navbar .tab-btn svg, #floating-navbar .tab-btn.aktif svg { flex: none; opacity: 1; }
+      #floating-navbar .tab-btn span { opacity: 0; transition: opacity .2s; }
+      #floating-navbar:hover .tab-btn span, #floating-navbar:has(:focus-visible) .tab-btn span { opacity: 1; }
+      #nav-bola { display: none; position: static; width: 46px; height: 46px; margin: 4px auto 0; flex: none; }
+      #floating-navbar.naik #nav-bola { display: grid; }
+      #halaman { padding-left: 100px !important; padding-bottom: 40px !important; position: relative; }
+      #toast { bottom: 16px; }
+    }
+
     /* ===== HP ===== */
     #cart-bar { display: none; }
     @media (max-width: 767px) {
@@ -474,7 +539,7 @@
           class="mc-input w-full px-3 py-2.5 rounded-xl font-mono text-xs" />
         <div class="flex flex-wrap justify-between gap-2 pt-1">
           <button type="button" onclick="clearGasUrl()" class="mc-btn px-3 py-2 rounded-xl text-rose-400 font-semibold cursor-pointer">Putuskan</button>
-          <button type="button" onclick="saveGasUrl()" class="mc-btn-emerald px-4 py-2 rounded-xl font-bold cursor-pointer">Simpan &amp; Tes</button>
+          <button type="button" onclick="saveGasUrl(this)" class="mc-btn-emerald px-4 py-2 rounded-xl font-bold cursor-pointer">Simpan &amp; Tes</button>
         </div>
       </div>
 
@@ -486,10 +551,10 @@
         <input id="tg-chat-input" type="text" autocomplete="off" placeholder="Chat ID (contoh: 123456789)"
           class="mc-input w-full px-3 py-2.5 rounded-xl font-mono text-xs" />
         <div class="flex flex-wrap justify-between gap-2 pt-1">
-          <button type="button" onclick="telegramAksi('tg_off')" class="mc-btn px-3 py-2 rounded-xl text-rose-400 font-semibold cursor-pointer">Matikan</button>
-          <button type="button" onclick="telegramAksi('tg_report')" class="mc-btn px-3 py-2 rounded-xl font-semibold cursor-pointer">Kirim Laporan Bulan Lalu</button>
-          <button type="button" onclick="telegramAksi('tg_today')" class="mc-btn px-3 py-2 rounded-xl font-semibold cursor-pointer">Kirim Rekap Hari Ini</button>
-          <button type="button" onclick="telegramAksi('tg_save')" class="mc-btn-emerald px-4 py-2 rounded-xl font-bold cursor-pointer">Simpan &amp; Tes</button>
+          <button type="button" onclick="telegramAksi('tg_off', this)" class="mc-btn px-3 py-2 rounded-xl text-rose-400 font-semibold cursor-pointer">Matikan</button>
+          <button type="button" onclick="telegramAksi('tg_report', this)" class="mc-btn px-3 py-2 rounded-xl font-semibold cursor-pointer">Kirim Laporan Bulan Lalu</button>
+          <button type="button" onclick="telegramAksi('tg_today', this)" class="mc-btn px-3 py-2 rounded-xl font-semibold cursor-pointer">Kirim Rekap Hari Ini</button>
+          <button type="button" onclick="telegramAksi('tg_save', this)" class="mc-btn-emerald px-4 py-2 rounded-xl font-bold cursor-pointer">Simpan &amp; Tes</button>
         </div>
       </div>
 
@@ -684,15 +749,16 @@
       </div>
 
       <div class="mc-card rounded-2xl overflow-hidden">
+        <div class="stok-judul"><h2 class="text-sm font-bold text-white">Stok Barang</h2><span id="stok-jumlah"></span><small>Klik dua kali Harga Jual untuk mengubah</small></div>
         <div class="overflow-x-auto">
           <table id="stok-tabel" class="w-full text-left border-collapse text-xs sm:text-sm">
             <thead>
               <tr class="border-b border-[#1d2c42] bg-[#0a101b] text-[#94a3b8] text-xs">
-                <th class="m-nama py-3 px-3.5 font-semibold">Nama Barang</th>
-                <th class="py-3 px-3.5 font-semibold">Jenis</th>
-                <th class="owner-only py-3 px-3.5 font-semibold text-right">Harga Beli</th>
-                <th class="py-3 px-3.5 font-semibold text-right">Harga Jual</th>
-                <th class="m-sisa py-3 px-3.5 font-semibold text-right">Sisa Stok</th>
+                <th class="m-nama py-3 px-3.5 font-semibold" data-msort="nama" tabindex="0">Nama Barang</th>
+                <th class="py-3 px-3.5 font-semibold" data-msort="kategori" tabindex="0">Jenis</th>
+                <th class="owner-only py-3 px-3.5 font-semibold text-right" data-msort="modal" tabindex="0">Harga Beli</th>
+                <th class="py-3 px-3.5 font-semibold text-right" data-msort="jual" tabindex="0">Harga Jual</th>
+                <th class="m-sisa py-3 px-3.5 font-semibold text-right" data-msort="stok" tabindex="0">Sisa Stok</th>
                 <th class="m-kondisi py-3 px-3.5 font-semibold">Kondisi</th>
                 <th class="owner-only py-3 px-3.5 font-semibold text-right">Pilihan</th>
                 <th class="m-exp"></th>
@@ -869,6 +935,7 @@
             </div>
           </div>
           <div id="revenue-chart" class="mc-inset rounded-xl p-2 w-full overflow-x-auto"></div>
+          <div id="method-chart" class="mc-inset rounded-xl p-3"></div>
         </div>
 
         <div class="mc-card rounded-2xl p-4 space-y-3">
@@ -995,6 +1062,7 @@
           </div>
         </div>
       </div>
+      <div style="display:flex;justify-content:center"><button type="button" id="rcp-sync" disabled class="hidden rounded-xl px-4 py-2 text-xs font-bold" style="min-height:38px;color:#fff">Menyimpan ke Sheets</button></div>
       <div class="flex flex-wrap justify-end gap-2 pt-1">
         <button type="button" onclick="sendReceiptWhatsApp()" class="mc-btn px-3 py-2 rounded-xl text-xs font-semibold text-emerald-300 cursor-pointer">Kirim WA</button>
         <button type="button" onclick="window.print()" class="mc-btn px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer">Cetak Nota</button>
@@ -2114,7 +2182,11 @@
 
       document.getElementById('modal-receipt').classList.remove('hidden');
 
+      const pil = $('rcp-sync');
+      pil.classList.toggle('hidden', !getGasUrl());
+      const selesai = morph(pil);
       const res = await pushToGas({ action: 'sale', transactions: newTxs, sale, kasbon: kasbonBaru });
+      res ? selesai('ok', 'Tersimpan', true) : selesai('antre', 'Menunggu sinyal', true);
       if (res || !getGasUrl()) showToast(res ? `Penjualan (${method}) berhasil disimpan ke Google Sheets!` : `Penjualan (${method}) berhasil dicatat!`);
     }
 
@@ -2341,6 +2413,7 @@
           (m === mode ? 'bg-sky-500 text-white' : 'text-[#94a3b8] hover:text-white');
       });
       renderRevenueChart();
+      renderMethodChart();
     }
 
     function renderRevenueChart() {
@@ -2388,28 +2461,47 @@
         container.innerHTML = '<div class="py-8 text-center text-xs text-[#94a3b8]">Belum ada data penjualan.</div>';
         return;
       }
+      // Grafik garis: tren omzet dari waktu ke waktu
       const maxVal = Math.max(10000, ...entries.map(e => e[1]));
-      const w = Math.max(440, entries.length * 68), h = 200, padL = 48, padR = 16, padT = 24, padB = 34;
-      const plotW = w - padL - padR, plotH = h - padT - padB;
-      const barW = Math.min(38, Math.floor(plotW / entries.length * 0.55)), step = plotW / entries.length;
-
-      let svg = `<svg viewBox="0 0 ${w} ${h}" class="w-full min-w-[400px] h-auto select-none">`;
-      for (let g = 0; g <= 4; g++) {
-        const val = Math.round((maxVal / 4) * g), y = padT + plotH - (val / maxVal) * plotH;
-        const lbl = val >= 1000 ? `${Math.round(val / 1000)}rb` : val;
-        svg += `<line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="#1d2c42" stroke-dasharray="3 3" stroke-width="1" />`;
-        svg += `<text x="${padL - 6}" y="${y + 4}" text-anchor="end" fill="#94a3b8" font-size="10">${lbl}</text>`;
-      }
-      entries.forEach(([label, val], idx) => {
-        const cx = padL + step * idx + step / 2, barH = Math.max(3, (val / maxVal) * plotH);
-        const x = cx - barW / 2, y = padT + plotH - barH;
-        const shortVal = val >= 1000 ? `${Math.round(val / 1000)}rb` : val;
-        svg += `<rect x="${x}" y="${y}" width="${barW}" height="${barH}" rx="6" fill="#10b981" />`;
-        svg += `<text x="${cx}" y="${y - 6}" text-anchor="middle" fill="#f8fafc" font-size="10" font-weight="700">${shortVal}</text>`;
-        svg += `<text x="${cx}" y="${h - 12}" text-anchor="middle" fill="#94a3b8" font-size="10">${escapeHtml(label)}</text>`;
+      const w = Math.max(320, container.clientWidth - 16 || 0), h = 210, padX = 30, padT = 28, padB = 30;
+      const step = entries.length > 1 ? (w - padX * 2) / (entries.length - 1) : 0;
+      const pts = entries.map(([label, val], i) => ({ label, val, x: entries.length > 1 ? padX + step * i : w / 2, y: padT + (h - padT - padB) * (1 - val / maxVal) }));
+      const ringkas = v => v >= 1e6 ? `${(v / 1e6).toFixed(1).replace('.0', '')}jt` : v >= 1000 ? `${Math.round(v / 1000)}rb` : v;
+      const garis = pts.map((p, i) => `${i ? 'L' : 'M'}${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+      let svg = `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block" class="select-none">
+        <defs><linearGradient id="isi-omzet" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#facc15" stop-opacity=".4"/><stop offset="1" stop-color="#facc15" stop-opacity="0"/></linearGradient></defs>`;
+      for (let g = 0; g <= 3; g++) { const y = padT + (h - padT - padB) * g / 3; svg += `<line x1="8" x2="${w - 8}" y1="${y}" y2="${y}" stroke="#1d2c42" stroke-dasharray="3 4"/>`; }
+      if (pts.length > 1) svg += `<path class="g-isi" d="${garis} L${pts.at(-1).x} ${h - padB} L${pts[0].x} ${h - padB} Z" fill="url(#isi-omzet)"/>
+        <path class="g-garis" pathLength="1" d="${garis}" fill="none" stroke="#facc15" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+      pts.forEach(p => {
+        svg += `<g><title>${escapeHtml(p.label)}: ${formatRp(p.val)}</title><circle cx="${p.x}" cy="${p.y}" r="4" fill="#facc15" stroke="#080c14" stroke-width="2"/>
+          <text x="${p.x}" y="${p.y - 10}" text-anchor="middle" fill="#f8fafc" font-size="10" font-weight="700">${ringkas(p.val)}</text>
+          <text x="${p.x}" y="${h - 10}" text-anchor="middle" fill="#94a3b8" font-size="10">${escapeHtml(p.label.replace(/ \d{4}$/, ''))}</text></g>`;
       });
-      svg += `</svg>`;
-      container.innerHTML = svg;
+      container.innerHTML = svg + '</svg>';
+    }
+
+    // Donat: porsi cara bayar bulan ini
+    function renderMethodChart() {
+      const box = document.getElementById('method-chart');
+      if (!box) return;
+      const bulan = formatIndoDate().replace(/^\d+ /, '');
+      const logs = loadSalesLog().filter(l => bukanPelunasan(l) && String(l.tanggal).endsWith(' ' + bulan));
+      const data = [['Tunai', '#34d399'], ['QRIS', '#a78bfa'], ['Kasbon', '#fbbf24']]
+        .map(([nama, warna]) => ({ nama, warna, total: logs.filter(l => l.method === nama).reduce((a, l) => a + Number(l.total || 0), 0) }));
+      const semua = data.reduce((a, d) => a + d.total, 0);
+      let lewat = 0;
+      const busur = semua ? data.filter(d => d.total).map(d => {
+        const p = d.total / semua * 100;
+        const c = `<circle cx="21" cy="21" r="15.915" fill="none" stroke="${d.warna}" stroke-width="6" stroke-dasharray="${p} ${100 - p}" stroke-dashoffset="${25 - lewat}"/>`;
+        lewat += p; return c;
+      }).join('') : '';
+      box.innerHTML = `<div class="donat">
+        <svg viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="15.915" fill="none" stroke="#1d2c42" stroke-width="6"/>${busur}</svg>
+        <div style="flex:1;min-width:0">
+          <div class="text-xs font-bold text-white">Cara bayar, ${escapeHtml(bulan)}</div>
+          ${data.map(d => `<div class="donat-baris"><i style="background:${d.warna}"></i><span>${d.nama}</span><b>${formatRp(d.total)}</b><em>${semua ? Math.round(d.total / semua * 100) : 0}%</em></div>`).join('')}
+        </div></div>`;
     }
 
     function renderTopSelling(items) {
@@ -2500,32 +2592,18 @@
       renderRestockList(needAttention);
     }
 
+    // Bar mendatar: stok paling sedikit di atas, muat di HP tanpa geser samping
     function renderChart(items) {
       const container = document.getElementById('stock-chart');
       if (!items.length) { container.innerHTML = '<div class="py-8 text-center text-xs text-[#94a3b8]">Belum ada data barang.</div>'; return; }
-      const maxVal = Math.max(10, ...items.map(i => i.stok));
-      const w = Math.max(460, items.length * 64), h = 210, padL = 32, padR = 16, padT = 20, padB = 34;
-      const plotW = w - padL - padR, plotH = h - padT - padB;
-      const barW = Math.min(36, Math.floor(plotW / items.length * 0.58)), step = plotW / items.length;
-
-      let svg = `<svg viewBox="0 0 ${w} ${h}" class="w-full min-w-[420px] h-auto select-none">`;
-      for (let g = 0; g <= 4; g++) {
-        const val = Math.round((maxVal / 4) * g), y = padT + plotH - (val / maxVal) * plotH;
-        svg += `<line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="#1d2c42" stroke-dasharray="3 3" stroke-width="1" />`;
-        svg += `<text x="${padL - 6}" y="${y + 4}" text-anchor="end" fill="#94a3b8" font-size="11">${val}</text>`;
-      }
-      items.forEach((item, idx) => {
-        const cx = padL + step * idx + step / 2, barH = Math.max(2, (Math.max(0, item.stok) / maxVal) * plotH);
-        const x = cx - barW / 2, y = padT + plotH - barH;
-        const fill = item.status === 'Habis' ? '#f87171' : item.status === 'Menipis' ? '#f59e0b' : '#38bdf8';
-        svg += `<g class="cursor-pointer" onclick="openTxModal('Masuk', '${escapeAttr(item.nama)}')">`;
-        svg += `<rect x="${x}" y="${y}" width="${barW}" height="${barH}" rx="6" fill="${fill}" />`;
-        svg += `<text x="${cx}" y="${y - 6}" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="700">${item.stok}</text>`;
-        svg += `<text x="${cx}" y="${h - 12}" text-anchor="middle" fill="#94a3b8" font-size="11">${escapeHtml(item.nama.slice(0, 9))}</text>`;
-        svg += `</g>`;
-      });
-      svg += `</svg>`;
-      container.innerHTML = svg;
+      const maxVal = Math.max(1, ...items.map(i => i.stok));
+      container.innerHTML = '<div class="bar-list">' + [...items].sort((a, b) => a.stok - b.stok).map((i, n) => {
+        const warna = i.status === 'Habis' ? '#f87171' : i.status === 'Menipis' ? '#f59e0b' : '#38bdf8';
+        return `<button type="button" class="bar-baris" onclick="openTxModal('Masuk', '${escapeAttr(i.nama)}')">
+          <span class="bar-nama">${escapeHtml(i.nama)}</span>
+          <span class="bar-jalur"><i style="width:${Math.max(2, Math.max(0, i.stok) / maxVal * 100)}%;background:${warna};animation-delay:${Math.min(n, 12) * 60}ms"></i></span>
+          <b>${i.stok}</b></button>`;
+      }).join('') + '</div>';
     }
 
     function renderRestockList(needAttention) {
@@ -2546,7 +2624,7 @@
       `).join('');
     }
 
-    let stokBuka = null;
+    let stokBuka = null, stokUrut = [null, 1];
     function renderMaster() {
       const q = document.getElementById('master-search').value.trim().toLowerCase();
       const cat = document.getElementById('master-cat').value;
@@ -2558,6 +2636,10 @@
         return true;
       });
 
+      const [kolom, arah] = stokUrut;
+      if (kolom) items.sort((a, b) => arah * (typeof a[kolom] === 'number' ? a[kolom] - b[kolom] : String(a[kolom]).localeCompare(String(b[kolom]), 'id')));
+      document.getElementById('stok-jumlah').textContent = `${items.length} barang`;
+      document.querySelectorAll('#stok-tabel th[data-msort]').forEach(h => h.setAttribute('aria-sort', h.dataset.msort !== kolom ? 'none' : arah > 0 ? 'ascending' : 'descending'));
       const tbody = document.getElementById('master-tbody');
       const isOwner = currentRole === 'owner';
       if (!items.length) { tbody.innerHTML = `<tr><td colspan="${isOwner ? 8 : 6}" class="py-8 text-center text-[#94a3b8]">Tidak ada barang ditemukan.</td></tr>`; return; }
@@ -2566,10 +2648,10 @@
         const statusLabel = i.status === 'Aman' ? 'Aman' : i.status === 'Menipis' ? 'Hampir Habis' : 'Habis';
         return `
           <tr data-key="${escapeHtml(i.id)}" class="hover:bg-[#141e30] transition${stokBuka === i.id ? ' buka' : ''}">
-            <td class="m-nama py-3 px-3.5 font-semibold text-white">${escapeHtml(i.nama)} <span class="text-xs font-normal text-[#94a3b8]">(${escapeHtml(i.satuan)})</span></td>
+            <td class="m-nama py-3 px-3.5 font-semibold text-white"><span class="stok-ava" aria-hidden="true" style="background:hsl(${[...i.nama].reduce((a, c) => a + c.charCodeAt(0), 0) % 360} 70% 68%)">${escapeHtml(i.nama.slice(0, 2).toUpperCase())}</span>${escapeHtml(i.nama)} <span class="text-xs font-normal text-[#94a3b8]">(${escapeHtml(i.satuan)})</span></td>
             <td class="py-3 px-3.5 ${getCategoryPillClass(i.kategori)} text-xs font-medium">${escapeHtml(i.kategori)}</td>
             ${isOwner ? `<td class="py-3 px-3.5 text-right font-mono tabular-nums text-[#94a3b8]">${formatRp(i.modal)}</td>` : ''}
-            <td class="py-3 px-3.5 text-right font-mono tabular-nums font-bold text-sky-300">${formatRp(i.jual)}</td>
+            <td class="m-jual py-3 px-3.5 text-right font-mono tabular-nums font-bold text-sky-300">${formatRp(i.jual)}</td>
             <td class="m-sisa py-3 px-3.5 text-right font-mono tabular-nums font-bold text-white">${i.stok}</td>
             <td class="m-kondisi py-3 px-3.5"><span class="px-2.5 py-0.5 rounded-full border text-xs font-semibold ${badgeClass}">${statusLabel}</span></td>
             ${isOwner ? `<td class="py-3 px-3.5 text-right"><button type="button" onclick="openRowMenu(this, '${escapeAttr(i.id)}')" class="mc-btn px-3 py-1 rounded-lg text-xs font-semibold cursor-pointer whitespace-nowrap">Menu \u25be</button></td>` : ''}
@@ -2577,6 +2659,44 @@
           </tr>
         `;
       }).join('');
+    }
+
+    // PC: klik judul kolom untuk urutkan, klik dua kali Harga Jual untuk ubah
+    function initStokPC() {
+      const tabel = document.getElementById('stok-tabel');
+      const urut = e => {
+        const h = e.target.closest('th[data-msort]');
+        if (!h) return;
+        stokUrut = [h.dataset.msort, stokUrut[0] === h.dataset.msort ? -stokUrut[1] : 1];
+        renderMaster();
+      };
+      tabel.addEventListener('click', urut);
+      tabel.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('th')) urut(e); });
+      tabel.addEventListener('dblclick', e => {
+        const td = e.target.closest('td.m-jual');
+        if (!td || currentRole !== 'owner' || td.querySelector('input')) return;
+        const id = td.parentElement.dataset.key, item = state.items.find(i => i.id === id);
+        if (!item) return;
+        const input = document.createElement('input');
+        input.type = 'number'; input.min = '0'; input.value = item.jual;
+        input.className = 'mc-input rounded-lg font-mono'; input.style.cssText = 'width:110px;padding:4px 8px;text-align:right';
+        td.textContent = ''; td.appendChild(input); input.focus(); input.select();
+        let beres = false;
+        const tutup = simpan => {
+          if (beres) return;
+          beres = true;
+          const harga = parseInt(input.value, 10), now = state.items.find(i => i.id === id);
+          if (simpan && now && harga > 0 && harga !== now.jual) {
+            now.jual = harga; now.tglUpdate = formatIndoDate();
+            cart.forEach(c => { if (c.id === id) c.jual = harga; });
+            saveState(); renderAll();
+            showToast(`Harga ${now.nama} diubah.`);
+            pushToGas({ action: 'edit_item', item: now, oldName: now.nama });
+          } else renderMaster();
+        };
+        input.onkeydown = ev => { if (ev.key === 'Enter') tutup(true); if (ev.key === 'Escape') tutup(false); };
+        input.onblur = () => tutup(true);
+      });
     }
 
     async function deleteItem(itemId) {
@@ -2689,9 +2809,11 @@
       saveState(); renderAll();
       document.getElementById('stk-qty').value = 1;
       showToast(`${item.nama} +${jumlah} tersimpan.`);
-      pushToGas({ action: 'add_tx', transactions: [tx] });
+      const selesai = morph(e.target.querySelector('[type=submit]'));
+      const res = await pushToGas({ action: 'add_tx', transactions: [tx] });
+      res || !getGasUrl() ? selesai('ok', 'Tersimpan') : selesai('antre', 'Menunggu sinyal');
     }
-    async function telegramAksi(action) {
+    async function telegramAksi(action, btn) {
       if (!requireOwner()) return;
       if (!getGasUrl()) { showToast('Sambungkan ke Google Sheets dulu.'); return; }
       const token = $('tg-token-input').value.trim(), chatId = $('tg-chat-input').value.trim();
@@ -2699,6 +2821,7 @@
       const tanya = { tg_save: 'Sambungkan notifikasi Telegram?', tg_off: 'Notifikasi Telegram akan dimatikan.', tg_report: 'Kirim laporan bulan lalu ke Telegram?', tg_today: 'Kirim rekap hari ini ke Telegram?' };
       if (!(await askConfirm(tanya[action], 'Telegram'))) return;
       startProgress();
+      const selesai = morph(btn);
       try {
         const res = await fetch(getGasUrl(), {
           method: 'POST',
@@ -2709,7 +2832,9 @@
         if (!data.ok) throw new Error(data.error);
         if (action === 'tg_save') { $('tg-token-input').value = ''; $('tg-chat-input').value = ''; }
         showToast({ tg_save: 'Telegram tersambung. Cek pesan tes.', tg_off: 'Notifikasi Telegram dimatikan.', tg_report: 'Laporan terkirim.', tg_today: 'Rekap terkirim.' }[action]);
+        selesai('ok', 'Selesai');
       } catch (err) {
+        selesai('gagal', 'Gagal');
         showToast('Telegram gagal: ' + err.message);
       } finally {
         endProgress();
@@ -2724,14 +2849,16 @@
       localStorage.setItem(PINS_KEY, JSON.stringify({ karyawan: k, owner: o }));
       showToast('PIN Kasir dan Owner berhasil diperbarui!');
     }
-    async function saveGasUrl() {
+    async function saveGasUrl(btn) {
       const url = document.getElementById('gas-url-input').value.trim();
       if (!url || !url.startsWith('https://script.google.com/')) { showToast('Alamat harus diawali https://script.google.com/'); return; }
       const key = document.getElementById('gas-key-input').value.trim();
       if (key.length < 8) { showToast('Isi kunci rahasia (minimal 8 karakter).'); return; }
       if (!(await askConfirm('Sambungkan ke Google Sheets ini? Data di perangkat akan disamakan dengan Sheets.'))) return;
       localStorage.setItem(GAS_URL_KEY, url); localStorage.setItem(APIKEY_KEY, key);
-      updateConnBadge(); await syncFromGoogleSheets();
+      updateConnBadge();
+      const selesai = morph(btn);
+      (await syncFromGoogleSheets()) ? selesai('ok', 'Tersambung') : selesai('gagal', 'Gagal');
     }
     async function clearGasUrl() {
       const antre = loadQueue().length;
@@ -2865,7 +2992,8 @@
     async function syncFromGoogleSheets() {
       const btn = document.getElementById('btn-sync');
       if (btn.disabled) return;
-      btn.disabled = true; btn.innerHTML = 'Mengambil...<span class="btn-bar"><i></i></span>';
+      const selesai = morph(btn);
+      let ok = false;
       startProgress();
       const gasUrl = getGasUrl();
       try {
@@ -2893,11 +3021,12 @@
             data = await ambil();
           }
           // Ada input baru selagi mengambil: jangan timpa
-          if (loadQueue().length) { flushQueue(); return; }
+          if (loadQueue().length) { flushQueue(); ok = true; return true; }
           state.items = data.items || []; state.transactions = data.transactions || [];
           saveKasbon(data.kasbon || []); saveExpenses(data.expenses || []); saveSalesLog(data.sales || []);
           saveState(); renderAll();
           showToast(`Berhasil! Data sudah sama dengan Google Sheets (${state.items.length} barang).`);
+          ok = true;
         } else {
           const [masterRes, txRes] = await Promise.all([
             fetch(`https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=0`),
@@ -2917,10 +3046,11 @@
             newTx.push({ id: cols[0].trim(), tanggal: (cols[1]||'').trim(), nama: (cols[2]||'').trim(), jenis: (cols[3]||'').trim(), jumlah: parseInt(cols[4],10)||0, idBarang: (cols[5]||'').trim() });
           }
           newItems.forEach(n => { const o = state.items.find(i => i.id === n.id); if (o) Object.assign(n, { barcode: o.barcode, wholesaleMin: o.wholesaleMin, wholesalePrice: o.wholesalePrice }); });
-          if (newItems.length) { state.items = newItems; state.transactions = newTx; saveState(); renderAll(); showToast(`Data terbaru berhasil diambil (${newItems.length} barang).`); }
+          if (newItems.length) { state.items = newItems; state.transactions = newTx; saveState(); renderAll(); showToast(`Data terbaru berhasil diambil (${newItems.length} barang).`); ok = true; }
         }
       } catch (err) { showToast('Gagal mengambil data: ' + err.message); }
-      finally { endProgress(); btn.disabled = false; btn.textContent = 'Ambil Data Terbaru'; }
+      finally { endProgress(); ok ? selesai('ok', 'Selesai') : selesai('gagal', 'Gagal'); }
+      return ok;
     }
 
     function exportCSV() {
@@ -3323,6 +3453,8 @@
     /* ---------- Back to top ---------- */
     window.addEventListener('scroll', paintDok, { passive: true });
     new ResizeObserver(paintDok).observe($('floating-navbar'));
+    window.matchMedia('(min-width: 1024px)').addEventListener('change', () => { paintDok(); renderRevenueChart(); });
+    initStokPC();
 
     /* ---------- Dropdown menu ---------- */
     let ddOwner = null;
@@ -3519,13 +3651,41 @@
       }, { passive: true });
     }
 
+    /* ---------- Tombol loading: pil -> lingkaran -> hasil ---------- */
+    function morph(btn) {
+      if (!btn || !btn.offsetWidth) return () => {};
+      if (btn._pulih) btn._pulih();
+      const asal = { html: btn.innerHTML, style: btn.getAttribute('style'), disabled: btn.disabled };
+      const token = btn._token = (btn._token || 0) + 1;
+      btn._pulih = () => {
+        btn._pulih = null;
+        btn.classList.remove('morph', 'm-load', 'm-ok', 'm-gagal', 'm-antre');
+        btn.innerHTML = asal.html; btn.disabled = asal.disabled;
+        asal.style === null ? btn.removeAttribute('style') : btn.setAttribute('style', asal.style);
+      };
+      const t = btn.offsetHeight;
+      btn.style.width = btn.offsetWidth + 'px'; btn.style.height = t + 'px';
+      btn.disabled = true; void btn.offsetWidth;
+      btn.classList.add('morph', 'm-load'); btn.style.width = t + 'px';
+      return (hasil, teks, tetap) => {
+        if (btn._token !== token || !btn._pulih) return;
+        btn.classList.remove('m-load'); btn.classList.add('m-' + hasil);
+        btn.style.width = '170px';
+        btn.textContent = (hasil === 'ok' ? '\u2713 ' : hasil === 'gagal' ? '\u2715 ' : '\u23F3 ') + teks;
+        if (!tetap) setTimeout(() => { if (btn._token === token && btn._pulih) btn._pulih(); }, 1600);
+      };
+    }
+
     /* ---------- Navbar: bulatan aktif, merangkap tombol ke atas ---------- */
     function paintDok() {
       const nav = document.getElementById('floating-navbar'), bola = document.getElementById('nav-bola');
       const btn = nav.querySelector('.tab-btn.aktif');
       if (!btn || !btn.offsetWidth) return;
       nav.style.setProperty('--nx', (btn.offsetLeft + btn.offsetWidth / 2) + 'px');
-      const naik = window.scrollY > 300, mode = btn.dataset.tab + (naik ? '-naik' : '');
+      nav.style.setProperty('--ny', btn.offsetTop + 'px');
+      const samping = window.matchMedia('(min-width: 1024px)').matches;
+      const naik = window.scrollY > 300, mode = btn.dataset.tab + (naik ? '-naik' : '') + (samping ? '-pc' : '');
+      nav.classList.toggle('naik', naik);
       if (bola.dataset.mode === mode) return;
       bola.dataset.mode = mode;
       bola.innerHTML = naik
@@ -3535,7 +3695,7 @@
       nav.querySelectorAll('.tab-btn span').forEach(sp => {
         const b = sp.parentElement;
         sp.dataset.nama ??= sp.textContent;
-        sp.textContent = naik && b === btn ? 'Ke atas' : sp.dataset.nama;
+        sp.textContent = naik && !samping && b === btn ? 'Ke atas' : sp.dataset.nama;
       });
     }
     function tapBola() { window.scrollTo({ top: 0, behavior: 'smooth' }); }
