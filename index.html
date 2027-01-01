@@ -479,6 +479,21 @@
       </div>
 
       <div class="space-y-2.5 border-b border-[#1d2c42] pb-4 text-xs">
+        <div class="text-sm font-bold text-sky-300">Notifikasi Telegram</div>
+        <p class="text-[#94a3b8]">Notif tiap transaksi, stok menipis, rekap harian (sekitar jam 22.00), dan laporan bulanan (tanggal 1 jam 07.00). Token disimpan di Apps Script, bukan di HP ini.</p>
+        <input id="tg-token-input" type="password" autocomplete="off" placeholder="Token bot (dari @BotFather)"
+          class="mc-input w-full px-3 py-2.5 rounded-xl font-mono text-xs" />
+        <input id="tg-chat-input" type="text" autocomplete="off" placeholder="Chat ID (contoh: 123456789)"
+          class="mc-input w-full px-3 py-2.5 rounded-xl font-mono text-xs" />
+        <div class="flex flex-wrap justify-between gap-2 pt-1">
+          <button type="button" onclick="telegramAksi('tg_off')" class="mc-btn px-3 py-2 rounded-xl text-rose-400 font-semibold cursor-pointer">Matikan</button>
+          <button type="button" onclick="telegramAksi('tg_report')" class="mc-btn px-3 py-2 rounded-xl font-semibold cursor-pointer">Kirim Laporan Bulan Lalu</button>
+          <button type="button" onclick="telegramAksi('tg_today')" class="mc-btn px-3 py-2 rounded-xl font-semibold cursor-pointer">Kirim Rekap Hari Ini</button>
+          <button type="button" onclick="telegramAksi('tg_save')" class="mc-btn-emerald px-4 py-2 rounded-xl font-bold cursor-pointer">Simpan &amp; Tes</button>
+        </div>
+      </div>
+
+      <div class="space-y-2.5 border-b border-[#1d2c42] pb-4 text-xs">
         <div class="text-sm font-bold text-amber-300">3. Ubah PIN Login (Kasir &amp; Owner)</div>
         <p class="text-[#94a3b8]">Atur PIN rahasia masing-masing agar karyawan tidak bisa mengubah harga atau menghapus data.</p>
         <div class="grid grid-cols-2 gap-3 pt-1">
@@ -722,6 +737,13 @@
             <tbody id="tx-tbody" class="divide-y divide-[#1d2c42]"></tbody>
           </table>
         </div>
+      </div>
+
+      <!-- Riwayat penjualan: batal / retur -->
+      <div class="owner-only mc-card rounded-2xl p-4 space-y-2 text-xs">
+        <h2 class="text-sm font-bold text-white">Riwayat Penjualan</h2>
+        <p class="text-[#94a3b8]">Salah input atau barang dikembalikan? Batalkan: stok, omzet, dan kasbonnya ikut dikembalikan.</p>
+        <div id="sales-history" class="divide-y divide-[#1d2c42]"></div>
       </div>
 
       <!-- Pengeluaran Operasional -->
@@ -1485,6 +1507,8 @@
     function loadKasbon() { try { return JSON.parse(localStorage.getItem(KASBON_KEY) || '[]'); } catch (_) { return []; } }
     function saveKasbon(list) { localStorage.setItem(KASBON_KEY, JSON.stringify(list)); }
     function loadSalesLog() { try { return JSON.parse(localStorage.getItem(SALES_LOG_KEY) || '[]'); } catch (_) { return []; } }
+    // Pelunasan kasbon bukan omzet baru (omzetnya sudah dihitung saat belanja)
+    const bukanPelunasan = l => !String(l.id).startsWith('SL-KSB-');
     function saveSalesLog(list) { localStorage.setItem(SALES_LOG_KEY, JSON.stringify(list)); }
 
     function switchTab(tab) {
@@ -2062,6 +2086,9 @@
         saveKasbon(kasbonList);
       }
 
+      sale.txIds = newTxs.map(t => t.id).join(',') || '-'; // '-' = hanya jasa
+      sale.kasbonId = kasbonBaru ? kasbonBaru.id : '';
+      saveSalesLog(salesLog);
       saveState(); clearCart(); renderAll();
 
       document.getElementById('rcp-date').textContent = `${today} \u2022 ${timeStr}`;
@@ -2323,7 +2350,7 @@
       // Aggregate from salesLog (or fallback to Keluar transactions if salesLog is empty so historical sheet data still shows!)
       const buckets = new Map();
       if (logs.length > 0) {
-        logs.forEach(l => {
+        logs.filter(bukanPelunasan).forEach(l => {
           const dt = parseIndoDateToObj(l.tanggal);
           let key = l.tanggal;
           if (revenueMode === 'weekly') {
@@ -2415,7 +2442,7 @@
       document.getElementById('daily-date-label').textContent = `Laporan Hari Ini (${today})`;
       const logs = loadSalesLog().filter(l => l.tanggal === today);
       const exps = loadExpenses().filter(ex => ex.tanggal === today);
-      const omzet = logs.reduce((s, l) => s + Number(l.total || 0), 0);
+      const omzet = logs.filter(bukanPelunasan).reduce((s, l) => s + Number(l.total || 0), 0);
       const grossProfit = logs.reduce((s, l) => s + Number(l.profit || 0), 0);
       const expenseToday = exps.reduce((s, ex) => s + Number(ex.jumlah || 0), 0);
       const realProfit = grossProfit - expenseToday;
@@ -2435,14 +2462,14 @@
       const today = formatIndoDate();
       const logs = loadSalesLog().filter(l => l.tanggal === today);
       const exps = loadExpenses().filter(ex => ex.tanggal === today);
-      const omzet = logs.reduce((s, l) => s + Number(l.total || 0), 0);
+      const omzet = logs.filter(bukanPelunasan).reduce((s, l) => s + Number(l.total || 0), 0);
       const grossProfit = logs.reduce((s, l) => s + Number(l.profit || 0), 0);
       const expenseToday = exps.reduce((s, ex) => s + Number(ex.jumlah || 0), 0);
       const realProfit = grossProfit - expenseToday;
       const tunai = logs.filter(l => l.method === 'Tunai').reduce((s, l) => s + Number(l.total || 0), 0);
       const qris = logs.filter(l => l.method === 'QRIS').reduce((s, l) => s + Number(l.total || 0), 0);
       const kasbon = logs.filter(l => l.method === 'Kasbon').reduce((s, l) => s + Number(l.total || 0), 0);
-      const text = `*REKAP TUTUP KASIR*\nTanggal: ${today}\nTransaksi: ${logs.length}x\n----------------\nOmzet Total: ${formatRp(omzet)}\nPengeluaran: -${formatRp(expenseToday)}\nUntung Bersih Riil: *${formatRp(realProfit)}*\nUang Tunai (Laci): ${formatRp(tunai)}\nMasuk QRIS: ${formatRp(qris)}\nKasbon Baru: ${formatRp(kasbon)}`;
+      const text = `*REKAP TUTUP KASIR*\nTanggal: ${today}\nTransaksi: ${logs.filter(bukanPelunasan).length}x\n----------------\nOmzet Total: ${formatRp(omzet)}\nPengeluaran: -${formatRp(expenseToday)}\nUntung Bersih Riil: *${formatRp(realProfit)}*\nUang Tunai (Laci): ${formatRp(tunai)}\nMasuk QRIS: ${formatRp(qris)}\nKasbon Baru: ${formatRp(kasbon)}`;
       window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
     }
 
@@ -2566,7 +2593,42 @@
       showToast(res ? `Barang ${item.nama} dihapus dari Google Sheets.` : `Barang ${item.nama} dihapus.`);
     }
 
+    function renderSalesHistory() {
+      const box = document.getElementById('sales-history');
+      if (!box) return;
+      const list = loadSalesLog().filter(bukanPelunasan).slice(-20).reverse();
+      if (!list.length) { box.innerHTML = '<div class="py-4 text-center text-[#94a3b8]">Belum ada penjualan.</div>'; return; }
+      const txById = new Map(state.transactions.map(t => [t.id, t]));
+      box.innerHTML = list.map(l => {
+        const isi = String(l.txIds || '').split(',').map(id => txById.get(id)).filter(Boolean).map(t => `${t.nama} x${t.jumlah}`).join(', ');
+        // Penjualan lama belum mencatat barangnya, jadi tidak bisa dibatalkan otomatis
+        const bisa = !!l.txIds;
+        return `<div class="flex items-center justify-between gap-3 py-2.5">
+          <div class="min-w-0">
+            <div class="font-bold text-white">${formatRp(l.total)} <span class="font-normal text-[#94a3b8]">&middot; ${escapeHtml(l.method)} &middot; ${escapeHtml(l.tanggal)}</span></div>
+            <div class="text-[#94a3b8]" style="overflow-wrap:anywhere">${escapeHtml(isi || (bisa ? 'Jasa / biaya' : 'Penjualan lama'))}</div>
+          </div>
+          ${bisa ? `<button type="button" onclick="voidSale('${escapeAttr(l.id)}')" class="mc-btn px-3 py-2 rounded-lg font-bold text-rose-400 shrink-0 cursor-pointer">Batalkan</button>` : ''}
+        </div>`;
+      }).join('');
+    }
+
+    async function voidSale(id) {
+      if (!requireOwner()) return;
+      const sale = loadSalesLog().find(l => l.id === id);
+      if (!sale) return;
+      if (!(await askConfirm(`Penjualan ${formatRp(sale.total)} (${sale.method}, ${sale.tanggal}) dibatalkan. Stok dikembalikan dan tidak bisa diurungkan.`, 'Batalkan penjualan?', 'Ya, batalkan'))) return;
+      const ids = new Set(String(sale.txIds || '').split(','));
+      state.transactions = state.transactions.filter(t => !ids.has(t.id));
+      saveSalesLog(loadSalesLog().filter(l => l.id !== id && !(sale.kasbonId && l.id === 'SL-KSB-' + sale.kasbonId)));
+      if (sale.kasbonId) saveKasbon(loadKasbon().filter(k => k.id !== sale.kasbonId));
+      saveState(); renderAll();
+      showToast('Penjualan dibatalkan.');
+      pushToGas({ action: 'void_sale', id, txIds: sale.txIds, kasbonId: sale.kasbonId });
+    }
+
     function renderTransactions() {
+      renderSalesHistory();
       const q = document.getElementById('tx-search').value.trim().toLowerCase();
       const itemFilter = document.getElementById('tx-filter-item').value;
       const typeFilter = document.getElementById('tx-filter-type').value;
@@ -2628,6 +2690,30 @@
       document.getElementById('stk-qty').value = 1;
       showToast(`${item.nama} +${jumlah} tersimpan.`);
       pushToGas({ action: 'add_tx', transactions: [tx] });
+    }
+    async function telegramAksi(action) {
+      if (!requireOwner()) return;
+      if (!getGasUrl()) { showToast('Sambungkan ke Google Sheets dulu.'); return; }
+      const token = $('tg-token-input').value.trim(), chatId = $('tg-chat-input').value.trim();
+      if (action === 'tg_save' && (!token || !chatId)) { showToast('Isi token bot dan Chat ID.'); return; }
+      const tanya = { tg_save: 'Sambungkan notifikasi Telegram?', tg_off: 'Notifikasi Telegram akan dimatikan.', tg_report: 'Kirim laporan bulan lalu ke Telegram?', tg_today: 'Kirim rekap hari ini ke Telegram?' };
+      if (!(await askConfirm(tanya[action], 'Telegram'))) return;
+      startProgress();
+      try {
+        const res = await fetch(getGasUrl(), {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action, token, chatId, key: getApiKey() })
+        });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error);
+        if (action === 'tg_save') { $('tg-token-input').value = ''; $('tg-chat-input').value = ''; }
+        showToast({ tg_save: 'Telegram tersambung. Cek pesan tes.', tg_off: 'Notifikasi Telegram dimatikan.', tg_report: 'Laporan terkirim.', tg_today: 'Rekap terkirim.' }[action]);
+      } catch (err) {
+        showToast('Telegram gagal: ' + err.message);
+      } finally {
+        endProgress();
+      }
     }
     async function savePins() {
       const k = document.getElementById('pin-karyawan-input').value.trim();
@@ -2956,7 +3042,7 @@
 
     async function logoutAccount() {
       if (!(await askConfirm('Anda akan keluar dari akun ini.', 'Logout?', 'Ya, logout'))) return;
-      ['pin-karyawan-input', 'pin-owner-input', 'gas-key-input'].forEach(id => { document.getElementById(id).value = ''; });
+      ['pin-karyawan-input', 'pin-owner-input', 'gas-key-input', 'tg-token-input', 'tg-chat-input'].forEach(id => { document.getElementById(id).value = ''; });
       currentRole = '';
       tabHistory.length = 0;
       document.getElementById('cart-bar').classList.add('hidden');
@@ -3654,7 +3740,7 @@
       at(3000, () => {
         count.classList.add('hidden');
         const owner = currentRole === 'owner';
-        const omzet = loadSalesLog().filter(l => l.tanggal === formatIndoDate()).reduce((s, l) => s + Number(l.total || 0), 0);
+        const omzet = loadSalesLog().filter(l => l.tanggal === formatIndoDate() && bukanPelunasan(l)).reduce((s, l) => s + Number(l.total || 0), 0);
         const habis = getComputedItems().filter(i => i.status !== 'Aman').length;
         $('welcome-name').textContent = owner ? 'OWNER' : 'KASIR';
         $('welcome-stats').innerHTML = [
