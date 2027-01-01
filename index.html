@@ -467,6 +467,16 @@
       #kepala, #kaki { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(12,18,34,.94); }
       #floating-navbar { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(20,30,52,.97); }
     }
+
+    /* ===== Latar polos, judul lebih besar, teks kapsul neon ===== */
+    html::before, body::before { display: none !important; }
+    html { background: #080c14; }
+    body { background: #080c14 !important; }
+    #kepala-judul b { font-size: 20px; }
+    #kaki-status { font-weight: 700; }
+    #kaki-status.sambung { color: #6ee7b7; text-shadow: 0 0 8px rgba(52,211,153,.9); }
+    #kaki-status.putus { color: #fda4af; text-shadow: 0 0 8px rgba(251,113,133,.9); }
+    #kepala-peran, #stok-jumlah, .pt-badge, .pt-chip, #stok-tabel .m-kondisi span, #master-tbody td span[class*="rounded-full"], span[class*="rounded-full"][class*="border"], #role-badge { text-shadow: 0 0 6px currentColor, 0 0 12px currentColor; }
   </style>
 </head>
 <body class="antialiased m-0 p-0 min-h-screen">
@@ -512,7 +522,7 @@
     <button type="button" id="kepala-naik" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Kembali ke atas">&#x2191; Atas</button>
     <div id="kepala-kanan"><span id="kepala-peran"></span><time id="kepala-waktu"></time></div>
   </header>
-  <footer id="kaki"><span>&copy; <span id="kaki-tahun"></span> KasirToko</span><span id="kaki-status"></span></footer>
+  <footer id="kaki"><span>Powered By Waluyo Adi Santoso</span><span id="kaki-status"></span></footer>
 
   <!-- SIDEBAR: laci di HP, rel kaca di PC -->
   <div id="nav-wrap" onclick="if (event.target === this) tutupLaci()">
@@ -3791,8 +3801,11 @@
       const el = document.getElementById('kepala-waktu');
       el.textContent = `${tgl} \u2022 ${jam}`;
       el.dateTime = kini.toISOString();
-      document.getElementById('kaki-tahun').textContent = kini.getFullYear();
-      document.getElementById('kaki-status').textContent = document.getElementById('conn-label').textContent;
+      // Terhubung = sudah disambungkan, ada internet, dan tidak ada data yang masih antre
+      const sambung = !!getGasUrl() && navigator.onLine && !loadQueue().length;
+      const kaki = document.getElementById('kaki-status');
+      kaki.textContent = sambung ? 'Terhubung' : 'Tidak terhubung';
+      kaki.className = sambung ? 'sambung' : 'putus';
     }
     paintWaktu();
     setInterval(paintWaktu, 1000);
