@@ -546,6 +546,7 @@
       <div class="space-y-2.5 border-b border-[#1d2c42] pb-4 text-xs">
         <div class="text-sm font-bold text-sky-300">Notifikasi Telegram</div>
         <p class="text-[#94a3b8]">Notif tiap transaksi, stok menipis, rekap harian (sekitar jam 22.00), dan laporan bulanan (tanggal 1 jam 07.00). Token disimpan di Apps Script, bukan di HP ini.</p>
+        <div id="tg-status" class="font-bold" style="color:#6ee7b7"></div>
         <input id="tg-token-input" type="password" autocomplete="off" placeholder="Token bot (dari @BotFather)"
           class="mc-input w-full px-3 py-2.5 rounded-xl font-mono text-xs" />
         <input id="tg-chat-input" type="text" autocomplete="off" placeholder="Chat ID (contoh: 123456789)"
@@ -2793,6 +2794,7 @@
       document.getElementById('pin-owner-input').value = pins.owner;
       document.getElementById('stk-date').value = todayIso();
       updateQrisSettingsStatus();
+      paintTelegram();
     }
     async function submitStockIn(e) {
       e.preventDefault();
@@ -2813,6 +2815,14 @@
       const res = await pushToGas({ action: 'add_tx', transactions: [tx] });
       res || !getGasUrl() ? selesai('ok', 'Tersimpan') : selesai('antre', 'Menunggu sinyal');
     }
+    const TG_KEY = 'stok_barang_tg_chat';
+    function paintTelegram() {
+      const chat = localStorage.getItem(TG_KEY) || '';
+      $('tg-status').textContent = chat ? '\u2705 Tersambung. Token tersimpan di Apps Script.' : '';
+      $('tg-chat-input').value = chat;
+      $('tg-token-input').value = '';
+      $('tg-token-input').placeholder = chat ? 'Token tersimpan (isi hanya untuk ganti)' : 'Token bot (dari @BotFather)';
+    }
     async function telegramAksi(action, btn) {
       if (!requireOwner()) return;
       if (!getGasUrl()) { showToast('Sambungkan ke Google Sheets dulu.'); return; }
@@ -2830,7 +2840,9 @@
         });
         const data = await res.json();
         if (!data.ok) throw new Error(data.error);
-        if (action === 'tg_save') { $('tg-token-input').value = ''; $('tg-chat-input').value = ''; }
+        // Token tidak disimpan di HP; yang diingat hanya Chat ID sebagai penanda tersambung
+        if (action === 'tg_save') { localStorage.setItem(TG_KEY, chatId); paintTelegram(); }
+        if (action === 'tg_off') { localStorage.removeItem(TG_KEY); $('tg-chat-input').value = ''; paintTelegram(); }
         showToast({ tg_save: 'Telegram tersambung. Cek pesan tes.', tg_off: 'Notifikasi Telegram dimatikan.', tg_report: 'Laporan terkirim.', tg_today: 'Rekap terkirim.' }[action]);
         selesai('ok', 'Selesai');
       } catch (err) {
